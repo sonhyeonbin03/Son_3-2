@@ -1,0 +1,11 @@
+# 이 프로젝트를 개발·실행한 환경(Python 3.14.7, Windows)에서 확인된 버전. 새 환경 설치는 검증하지 않았다.
+streamlit==1.64.0
+plotly==7.1.0
+pandas==2.3.3
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+torch==2.11.0
+matplotlib==3.11.2
+notebook
+nbformat

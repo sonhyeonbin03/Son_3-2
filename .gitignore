@@ -1,0 +1,34 @@
+# 원본 데이터 / 모델 가중치 / 실행 결과 (저장소에 포함하지 않음)
+WSD4FEDSRM/
+*.pt
+*.pth
+*.ckpt
+app_runs/
+# results/는 재현용 소스·문서만 예외로 포함
+results/*
+!results/
+!results/**/
+results/**/*.csv
+results/**/*.json
+results/**/*.png
+results/**/*.log
+results/**/*.txt
+results/**/*.npz
+results/**/*.npy
+!results/**/scripts/
+!results/**/scripts/*.py
+!results/ppg_alignment_followup/README_followup.md
+!results/ppg_alignment_followup/doc_evidence.md
+!results/data_integrity_v2/correction_record.md
+# 환경 / 임시 / 개인 설정
+.ipynb_checkpoints/
+__pycache__/
+*.pyc
+.venv/
+venv/
+.env
+*.key
+*.pem
+.claude/
+.omc/
+D드라이브*.txt
