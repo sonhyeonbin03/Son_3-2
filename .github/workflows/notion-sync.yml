@@ -32,16 +32,21 @@ jobs:
         with:
           python-version: '3.12'
       - name: Check integration secret
+        id: preflight
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: |
           if [ -z "$NOTION_TOKEN" ]; then
-            echo "::error::Add NOTION_TOKEN in Settings > Secrets and variables > Actions. See docs/NOTION_GITHUB_SETUP.md"
-            exit 1
+            echo "ready=false" >> "$GITHUB_OUTPUT"
+            echo "::warning::NOTION_TOKEN is missing; automatic sync is pending setup."
+            echo "Notion sync was NOT run. Add NOTION_TOKEN in Settings > Secrets and variables > Actions; see docs/NOTION_GITHUB_SETUP.md." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "ready=true" >> "$GITHUB_OUTPUT"
           fi
       - name: Verify sync behavior
         run: python -m unittest discover -s tests -v
       - name: Sync selected Notion tasks and GitHub files
+        if: steps.preflight.outputs.ready == 'true'
         env:
           NOTION_TOKEN: ${{ secrets.NOTION_TOKEN }}
         run: python scripts/notion_sync.py
