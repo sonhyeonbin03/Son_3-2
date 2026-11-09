@@ -407,6 +407,11 @@ class Engine:
                     'children': [block('paragraph', '강의 홈으로 돌아가려면 위 경로를 선택하세요.')]})
                 pages[name] = page['id']
         base = relation_filter('강의', course['id'])
+        self.ensure_view(pages['과목 일정'], '해야 할 일 · 제출', 'table', 'events',
+                         {'and': [base, {'or': [
+                             {'property': '종류', 'select': {'equals': kind}}
+                             for kind in ('과제', '시험', '발표', '보강')]}]},
+                         [{'property': '일정', 'direction': 'ascending'}])
         self.ensure_view(pages['수업 필기'], '빠른 필기 추가', 'table', 'notes',
                          {'and': [base, {'property': '원본 필기', 'relation': {'is_empty': True}}]},
                          [{'property': '수업일', 'direction': 'descending'}])
