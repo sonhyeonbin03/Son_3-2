@@ -1,0 +1,14 @@
+{
+  "repository": "sonhyeonbin03/Son_3-2",
+  "home": "41032ead-8c1d-811d-bc14-c83acfefa12b",
+  "sources": {
+    "terms": "527f584b-e68e-4194-af89-a3c9cb885783",
+    "courses": "cb80c15f-c5cf-4730-be91-9b0fb4b1f79b",
+    "events": "1f69841d-b965-4f51-afc0-7f3de5b2aeca",
+    "notes": "5fe079e1-99d5-4a00-bb5e-cd7959aba472"
+  },
+  "weekly_database": "41032ead-8c1d-81e9-92e2-eb09972c4803",
+  "max_pdf_bytes": 20971520,
+  "max_pdf_pages": 500,
+  "pages_per_run": 30
+}

@@ -1,5 +1,7 @@
 # Notion ↔ GitHub 팀 프로젝트 연동
 
+학업 홈의 PDF·반복 수업 자동화도 사용하려면 [학업 자동화 안내](ACADEMIC_SETUP.md)를 함께 적용하세요. 학업 공간에는 콘텐츠 삽입 권한과 별도의 접근 허용이 추가로 필요합니다.
+
 ## 현재 연결 대상
 
 - 저장소: `sonhyeonbin03/Son_3-2`, 기준 브랜치: `main`
@@ -96,3 +98,4 @@ GitHub Issue/PR 연결, 팀원 계정 매핑, 선택한 Markdown 본문 반영, 
 - [Notion 데이터 소스 조회](https://developers.notion.com/reference/query-a-data-source)
 - [Notion 페이지 업데이트](https://developers.notion.com/reference/patch-page)
 - [GitHub Actions 실행 조건](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows)
+
