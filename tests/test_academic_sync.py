@@ -197,6 +197,13 @@ class AcademicTests(unittest.TestCase):
         self.engine.pdf_notes(child)
         self.assertFalse(self.api.requests)
 
+    def test_mcp_escaped_identity_keys_are_reused(self):
+        existing = page(**{'자동화 키': a.txt('pdf\\:source\\:hash:1')})
+        self.engine.rows['notes'] = [existing]
+        found = self.engine.create_once('notes', 'pdf:source:hash:1', {'제목': a.title('unused')})
+        self.assertEqual(found['id'], existing['id'])
+        self.assertFalse(self.api.created)
+
     def test_week_view_uses_calendar_range_not_next_seven_days(self):
         self.engine.schemas = {'events': {'일정': {'id': 'date-id'}}}
         self.engine.ensure_view(None, '주간 캘린더', 'calendar', 'events',

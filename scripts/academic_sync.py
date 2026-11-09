@@ -51,7 +51,8 @@ def rel(ids):
 def value(page, name, kind='rich_text'):
     v = page.get('properties', {}).get(name, {}).get(kind)
     if kind in ('rich_text', 'title'):
-        return ''.join(x.get('plain_text', x.get('text', {}).get('content', '')) for x in v or [])
+        text = ''.join(x.get('plain_text', x.get('text', {}).get('content', '')) for x in v or [])
+        return text.replace('\\:', ':') if name == '자동화 키' else text
     if kind == 'relation':
         return [str(UUID(x['id'])) for x in v or []]
     if kind == 'select':
