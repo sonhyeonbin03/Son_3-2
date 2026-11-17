@@ -1,0 +1,37 @@
+{
+  "quality+availability": {
+    "val_auroc": 0.6854200487012987,
+    "val_auprc": 0.43972741012910277,
+    "coef": [
+      1.3142999410629272,
+      3.4704999923706055,
+      0.3052000105381012,
+      -2.3127999305725098,
+      -2.1298000812530518,
+      -0.7419000267982483
+    ]
+  },
+  "availability_only": {
+    "val_auroc": 0.5425223214285714,
+    "val_auprc": 0.3065631580414688,
+    "coef": [
+      -1.0023000240325928,
+      1.1354999542236328,
+      -0.4999000132083893
+    ]
+  },
+  "b0_saved_availability_only_reference": {
+    "val_auroc": 0.5425223214285714,
+    "val_auprc": 0.3065631580414688
+  },
+  "val_prevalence": 0.2845528455284553,
+  "inputs_quality_plus_availability": [
+    "q_II",
+    "q_V",
+    "q_PPG",
+    "a_II",
+    "a_V",
+    "a_PPG"
+  ],
+  "note": "\uc9c4\ub2e8\uc6a9\uc774\uba70 \uacf5\uc2dd B1\uc774 \uc544\ub2d8. Train \ud559\uc2b5\u00b7Validation \ud3c9\uac00. amplitude/unit/component \uac1c\ubcc4\uac12 \ubbf8\uc0ac\uc6a9"
+}

@@ -1,0 +1,48 @@
+{
+  "coverage": [
+    {
+      "split": "train",
+      "total": 4060,
+      "total_true": 1163,
+      "included": 4010,
+      "true": 1161,
+      "false": 2849,
+      "coverage_%": 98.8,
+      "true_rate_%": 29.0
+    },
+    {
+      "split": "validation",
+      "total": 495,
+      "total_true": 141,
+      "included": 492,
+      "true": 140,
+      "false": 352,
+      "coverage_%": 99.4,
+      "true_rate_%": 28.5
+    },
+    {
+      "split": "test",
+      "total": 482,
+      "total_true": 137,
+      "included": 479,
+      "true": 137,
+      "false": 342,
+      "coverage_%": 99.4,
+      "true_rate_%": 28.6
+    }
+  ],
+  "pos_weight": 2.4539190353143843,
+  "b0_train_true": 1161,
+  "b0_train_false": 2849,
+  "ppg_status_counts": {
+    "mad": 4504
+  },
+  "inclusion_rule": "a_II + a_V >= 1",
+  "E0_subset_reproduced": true,
+  "n_params": 31778,
+  "flags": {
+    "RUN_B0_FULL_TRAINING": true,
+    "TEST_EVALUATION_ENABLED": false,
+    "NOISE_AUGMENTATION_ENABLED": false
+  }
+}

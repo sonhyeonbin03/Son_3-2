@@ -1,0 +1,25 @@
+event,record,split,demo_type,demo_desc
+170f0b_9346,170f0b,validation,A,모든 신호 정상 · 결과 안정
+263b5a_0121,263b5a,validation,A,모든 신호 정상 · 결과 안정
+453a56_12979,453a56,test,A,모든 신호 정상 · 결과 안정
+aa2248_0017,aa2248,test,A,모든 신호 정상 · 결과 안정
+0a4bb4_0255,0a4bb4,validation,B,PPG 신호 없음
+0a4bb4_0259,0a4bb4,validation,B,PPG 신호 없음
+07acb4_1156,07acb4,test,B,PPG 신호 없음
+097d49_0008,097d49,test,B,PPG 신호 없음
+13e3ec_0027,13e3ec,validation,C,ECG 한 채널 없음
+2ec490_0030,2ec490,validation,C,ECG 한 채널 없음
+0f638f_0013,0f638f,test,C,ECG 한 채널 없음
+0f638f_0016,0f638f,test,C,ECG 한 채널 없음
+7cb6a8_1122,7cb6a8,validation,D,신호 상태 낮음
+ddcd46_0645,ddcd46,validation,D,신호 상태 낮음
+794ad4_0217,794ad4,test,D,신호 상태 낮음
+f8575f_0003,f8575f,test,D,신호 상태 낮음
+170f0b_4831,170f0b,validation,E,입력 제외 시 점수 변화 큼
+ab428d_0142,ab428d,validation,E,입력 제외 시 점수 변화 큼
+859a6a_0321,859a6a,test,E,입력 제외 시 점수 변화 큼
+888e8a_0130,888e8a,test,E,입력 제외 시 점수 변화 큼
+43be40_0046,43be40,validation,F,입력 제외 시 분석 결과 바뀜
+17f8cd_0443,17f8cd,validation,F,입력 제외 시 분석 결과 바뀜
+fb7dda_0228,fb7dda,test,F,입력 제외 시 분석 결과 바뀜
+02898a_0102,02898a,test,F,입력 제외 시 분석 결과 바뀜

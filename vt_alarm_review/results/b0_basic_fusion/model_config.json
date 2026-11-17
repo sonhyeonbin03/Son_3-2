@@ -1,0 +1,51 @@
+{
+  "model": "B0BasicFusion",
+  "channels": [
+    "II",
+    "V",
+    "PLETH"
+  ],
+  "window": [
+    72500,
+    75000
+  ],
+  "fs": 250,
+  "emb_dim": 64,
+  "ecg_encoder": "shared (II,V), Conv(1-16-32-64,k7/7/5)+BN+ReLU+MaxPool(4/4/2)+GAP",
+  "ppg_encoder": "Conv(1-16-32-64,k7/7/5)+BN+ReLU+MaxPool(4/4/2)+GAP",
+  "gate": "Linear(68,16)-ReLU-Linear(16,1) on concat(e_i,q_i,onehot3); masked softmax (a=0 -> weight exactly 0)",
+  "head": "Linear(64,32)-ReLU-Dropout0.3-Linear(32,1)",
+  "quality": "B0: q=1 constant for every channel",
+  "n_params": 31778,
+  "param_parts": {
+    "ecg_encoder_shared": 14272,
+    "ppg_encoder": 14272,
+    "gate": 1121,
+    "head": 2113
+  },
+  "unavailable_channels_skip_encoder": true,
+  "noise_augmentation": false,
+  "pos_weight": 2.4539190353143843,
+  "training": {
+    "device": "cuda",
+    "batch_size": 64,
+    "lr": 0.001,
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "max_epochs": 60,
+    "patience": 8,
+    "amp": true,
+    "select_metric": "val_auprc",
+    "pos_weight": 2.4539190353143843,
+    "seeds": [
+      2026,
+      2027,
+      2028
+    ]
+  },
+  "channel_dropout": {
+    "p_ecg": 0.15,
+    "p_ppg": 0.15,
+    "constraint": "a_II + a_V >= 1 always"
+  }
+}

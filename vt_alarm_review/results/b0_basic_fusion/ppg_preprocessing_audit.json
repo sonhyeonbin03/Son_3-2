@@ -1,0 +1,42 @@
+{
+  "band_energy_median_psd": {
+    "0-0.5Hz": 0.20550496390629244,
+    "0.5-8Hz": 0.7906332178377395,
+    "8-15Hz": 0.0008655755902786725,
+    "15-125Hz": 0.0006827306527372734
+  },
+  "dominant_freq_pct_5_25_50_75_95": [
+    0.48828125,
+    0.48828125,
+    1.220703125,
+    1.46484375,
+    2.197265625
+  ],
+  "unit_amplitude_train": [
+    {
+      "unit": "NU",
+      "n_train": 2572,
+      "raw_level_median": 0.48477366881072526,
+      "raw_window_std_median": 0.1460028150059981,
+      "raw_ptp_median": 0.6895775347948074,
+      "raw_ptp_p99": 0.99951171875,
+      "raw_ptp_max": 0.9995117709040642
+    },
+    {
+      "unit": "mV",
+      "n_train": 1050,
+      "raw_level_median": 4.660120246374607,
+      "raw_window_std_median": 1.1606379988892797,
+      "raw_ptp_median": 5.71999990940094,
+      "raw_ptp_p99": 1819.4105950927726,
+      "raw_ptp_max": 2048.5985717773438
+    }
+  ],
+  "status_counts_b0_included_ppg_raw_usable": {
+    "mad": 4504
+  },
+  "flat_to_unavailable": 0,
+  "std_fallback": 0,
+  "clip_frac_mean": 0.0017977797513321495,
+  "train_input_window_std_mean": 1.1794463396072388
+}

@@ -1,0 +1,46 @@
+{
+  "model": "B1 frozen (seeds 2026/2027/2028 best checkpoints, no retraining)",
+  "thresholds_val_opt": {
+    "2026": 0.4033905863761902,
+    "2027": 0.3086068332195282,
+    "2028": 0.22936256229877472
+  },
+  "valid_masks": [
+    "111",
+    "110",
+    "101",
+    "011",
+    "100",
+    "010"
+  ],
+  "rule": "subset of natural availability with a_II + a_V >= 1; excluded channel: a=0, q=0, input=0; no restoration of unavailable channels",
+  "stability_metrics": [
+    "p_base",
+    "p_min",
+    "p_max",
+    "max_abs_delta",
+    "score_range",
+    "state_flip_count",
+    "any_state_flip",
+    "most_influential_exclusion"
+  ],
+  "policies": {
+    "score_only_B1": "abstain smallest |p_base - t_seed| first",
+    "stability_B2": "abstain any_state_flip first, then larger max_abs_delta; ties by event id"
+  },
+  "coverage_grid": [
+    1.0,
+    0.95,
+    0.9,
+    0.8,
+    0.7
+  ],
+  "primary_coverage": 0.8,
+  "n_abstain": "n - round(coverage * n)",
+  "three_state": "Alarm Support (p_base>=t) / Suspected False Alarm (p_base<t) / Abstain; reanalysis scores are not averaged into the final score",
+  "safety_metrics": "true_mis_triage = True->SFA / n_true (abstain not counted); true_support; false_alarm_triage; coverage; abstention_rate",
+  "bootstrap": "record-cluster, 1000, RandomState(0)",
+  "validation_n": 492,
+  "test_evaluation_enabled": false,
+  "note": "\uc815\ucc45\uc740 Validation\uc5d0\uc11c \ub3d9\uacb0; Test\ub294 \uc5f4\uc9c0 \uc54a\uc74c; \uc785\ub825 \uc81c\uc678 \ubbfc\uac10\ub3c4\ub294 \uc778\uacfc\uc801 \uc911\uc694\ub3c4\uac00 \uc544\ub2d8"
+}

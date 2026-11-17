@@ -1,0 +1,19 @@
+{
+  "inputs": [
+    "a_II",
+    "a_V",
+    "a_PPG",
+    "n_ecg"
+  ],
+  "model": "LogisticRegression(C=1, class_weight=balanced), Train \ud559\uc2b5\u00b7Validation \ud3c9\uac00",
+  "val_auroc": 0.5425223214285714,
+  "val_auprc": 0.3065631580414688,
+  "val_prevalence": 0.2845528455284553,
+  "coef": {
+    "a_II": -1.0449999570846558,
+    "a_V": 1.0907000303268433,
+    "a_PPG": -0.5,
+    "n_ecg": 0.04569999873638153
+  },
+  "note": "\uc9c4\ub2e8\uc6a9 baseline\uc774\uba70 \uacf5\uc2dd B0\uac00 \uc544\ub2d8; quality/flat/amplitude/unit \ubbf8\uc0ac\uc6a9"
+}

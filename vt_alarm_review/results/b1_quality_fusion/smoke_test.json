@@ -1,0 +1,109 @@
+{
+  "smoke": {
+    "cuda": "NVIDIA GeForce RTX 5060",
+    "amp_dtype": "float16",
+    "logits_shape": [
+      64
+    ],
+    "gate_weights_shape": [
+      64,
+      3
+    ],
+    "loss": 0.9498268961906433,
+    "loss_finite": true,
+    "logits_finite": true,
+    "grads_finite": true,
+    "gate_q_input_receives_gradient": true,
+    "val_n": 492,
+    "val_logits_finite": true,
+    "val_gate_sum_to_1": true,
+    "val_unavailable_weight_zero": true,
+    "val_gate_finite": true,
+    "train_gate_unavailable_zero": true,
+    "peak_vram_mb": 117.66552734375
+  },
+  "gate_sanity": [
+    {
+      "mask": "[1, 1, 1]",
+      "weights": [
+        0.32989999651908875,
+        0.34549999237060547,
+        0.3244999945163727
+      ],
+      "sum": 1.0,
+      "unavailable_weight_exact_zero": true,
+      "finite": true,
+      "q_reaches_gate": true
+    },
+    {
+      "mask": "[1, 1, 0]",
+      "weights": [
+        0.4878999888896942,
+        0.5120999813079834,
+        0.0
+      ],
+      "sum": 1.0,
+      "unavailable_weight_exact_zero": true,
+      "finite": true,
+      "q_reaches_gate": true
+    },
+    {
+      "mask": "[1, 0, 1]",
+      "weights": [
+        0.5040000081062317,
+        0.0,
+        0.4959999918937683
+      ],
+      "sum": 1.0,
+      "unavailable_weight_exact_zero": true,
+      "finite": true,
+      "q_reaches_gate": true
+    },
+    {
+      "mask": "[0, 1, 1]",
+      "weights": [
+        0.0,
+        0.515999972820282,
+        0.48399999737739563
+      ],
+      "sum": 1.0,
+      "unavailable_weight_exact_zero": true,
+      "finite": true,
+      "q_reaches_gate": true
+    },
+    {
+      "mask": "[1, 0, 0]",
+      "weights": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "sum": 1.0,
+      "unavailable_weight_exact_zero": true,
+      "finite": true,
+      "q_reaches_gate": true
+    },
+    {
+      "mask": "[0, 1, 0]",
+      "weights": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "sum": 1.0,
+      "unavailable_weight_exact_zero": true,
+      "finite": true,
+      "q_reaches_gate": true
+    }
+  ],
+  "epoch_sec": 0.5715100765228271,
+  "peak_vram_mb": 119.4033203125,
+  "n_params_b1": 31778,
+  "n_params_b0": 31778,
+  "pos_weight": 2.4539190353143843,
+  "flags": {
+    "RUN_B1_FULL_TRAINING": true,
+    "TEST_EVALUATION_ENABLED": false,
+    "NOISE_AUGMENTATION_ENABLED": false
+  }
+}

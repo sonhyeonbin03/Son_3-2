@@ -32,3 +32,11 @@ venv/
 .claude/
 .omc/
 D드라이브*.txt
+
+# VT 프로젝트 (2026-11-12): VTaC 원본 데이터 / checkpoint / 대용량 캐시는 Git 제외, Notebook·작은 결과 CSV/JSON/PNG는 관리 가능
+vt_alarm_review/data/
+vt_alarm_review/checkpoints/
+vt_alarm_review/cache/
+
+# VT review app local DB (사용자 검토 기록)
+vt_alarm_review/review_data/*.db

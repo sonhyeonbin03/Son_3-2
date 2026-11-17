@@ -1,0 +1,76 @@
+{
+  "test_evaluation_executed": true,
+  "executed_at": "2026-11-12T23:46:25+09:00",
+  "note": "Test opened once with frozen checkpoints; no retraining/retuning.",
+  "checkpoints": {
+    "2026": {
+      "file": "checkpoints\\b0_ecg\\max60\\b0_seed2026_best.pt",
+      "sha256": "61afe142b319ee4bda569e1c382d6bdd9f1cc58e50bf4c7a02818bf6df007328",
+      "best_epoch": 36,
+      "val_opt_threshold": 0.7606506943702698
+    },
+    "2027": {
+      "file": "checkpoints\\b0_ecg\\max60\\b0_seed2027_best.pt",
+      "sha256": "68502efcd26fcf7605d7b0dbab4fff3164f5edeac35cad88caddcf75db288906",
+      "best_epoch": 14,
+      "val_opt_threshold": 0.7848142385482788
+    },
+    "2028": {
+      "file": "checkpoints\\b0_ecg\\max60\\b0_seed2028_best.pt",
+      "sha256": "df02d8c3dd58de2b2b2f7b04ea943a31b5e935b269c14272835e15ebfb86a923",
+      "best_epoch": 46,
+      "val_opt_threshold": 0.867260754108429
+    }
+  },
+  "thresholds": {
+    "2026": 0.7606506943702698,
+    "2027": 0.7848142385482788,
+    "2028": 0.867260754108429
+  },
+  "seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "preprocessing": {
+    "bandpass_hz": [
+      0.5,
+      40.0
+    ],
+    "order": 4,
+    "clip_z": 10.0,
+    "max_nonfinite_frac": 0.1,
+    "nonfinite_rule": "linear interpolation if <=10% else exclude",
+    "norm": {
+      "II": {
+        "mean": -3.322546763229184e-05,
+        "std": 0.5492232441902161
+      },
+      "V": {
+        "mean": 0.0003856230468954891,
+        "std": 1.0592411756515503
+      }
+    },
+    "norm_fit": "train only"
+  },
+  "dataset": {
+    "test_total": 482,
+    "b0_usable": 440,
+    "true": 135,
+    "false": 305,
+    "coverage_pct": 91.3
+  },
+  "config": {
+    "device": "cuda",
+    "batch_size": 64,
+    "lr": 0.001,
+    "optimizer": "AdamW",
+    "weight_decay": 0.01,
+    "max_epochs": 60,
+    "patience": 8,
+    "amp": true,
+    "num_workers": 0,
+    "select_metric": "val_auprc",
+    "pos_weight": 2.335714285714286
+  }
+}

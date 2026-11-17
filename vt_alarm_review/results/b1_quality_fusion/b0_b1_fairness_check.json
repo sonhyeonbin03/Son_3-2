@@ -1,0 +1,24 @@
+{
+  "dataset_events_identical": true,
+  "availability_masks_identical": true,
+  "validation_event_order_identical": true,
+  "preprocessing_config_identical": true,
+  "architecture_identical_state_dict_shapes": true,
+  "architecture_identical_repr": true,
+  "parameter_count_identical_31778": true,
+  "gate_input_dim_68_identical": true,
+  "training_config_identical": true,
+  "channel_dropout_identical": true,
+  "noise_augmentation_off": true,
+  "b0_checkpoint_reproduced_on_b1_pipeline_max_abs_prob_diff": 2.933578491237654e-08,
+  "b0_checkpoint_reproduced_ok": true,
+  "training_loop_with_q_ones_reproduces_b0_epoch1_abs_diff": {
+    "train_loss": 1.1102230246251565e-16,
+    "val_loss": 2.220446049250313e-16,
+    "val_auroc": 0.0
+  },
+  "training_loop_reproduced_ok": true,
+  "q_zero_iff_unavailable": true,
+  "q_range_0_1": true,
+  "only_difference": "quality tensor (B0: ones on available channels; B1: actual rule-based q, 0 on unavailable/dropped channels)"
+}

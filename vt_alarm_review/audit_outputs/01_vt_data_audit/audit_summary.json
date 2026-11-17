@@ -1,0 +1,145 @@
+{
+  "dataset_root": "D:\\홍성우\\설계\\3-2설계\\vt_alarm_review\\data\\vtac_v1_1\\vtac-1.1",
+  "dataset_version": "VTaC v1.1 (physionet download vtac --version 1.1)",
+  "labels": {
+    "rows": 5037,
+    "unique_events": 5037,
+    "unique_records": 2260,
+    "true": 1441,
+    "false": 3596,
+    "missing": 0,
+    "duplicate_event_rows": 0,
+    "conflict_events": 0,
+    "prefix_mismatch": 0
+  },
+  "split": [
+    {
+      "split": "train",
+      "events": 4060,
+      "true": 1163,
+      "false": 2897,
+      "records": 1808,
+      "expect_events": 4060,
+      "expect_true": 1163,
+      "expect_false": 2897,
+      "expect_records": 1808
+    },
+    {
+      "split": "validation",
+      "events": 495,
+      "true": 141,
+      "false": 354,
+      "records": 226,
+      "expect_events": 495,
+      "expect_true": 141,
+      "expect_false": 354,
+      "expect_records": 226
+    },
+    {
+      "split": "test",
+      "events": 482,
+      "true": 137,
+      "false": 345,
+      "records": 226,
+      "expect_events": 482,
+      "expect_true": 137,
+      "expect_false": 345,
+      "expect_records": 226
+    }
+  ],
+  "split_match_design": [
+    true,
+    true,
+    true
+  ],
+  "sampling_rate_counts": {
+    "250": 5037
+  },
+  "sig_len_counts": {
+    "90000": 5037
+  },
+  "signal_name_events": {
+    "II": 4996,
+    "V": 4775,
+    "PLETH": 4681,
+    "aVR": 3147,
+    "I": 1860,
+    "ABP": 1837,
+    "III": 1840,
+    "V2": 105,
+    "V5": 81,
+    "V1": 134,
+    "aVF": 163,
+    "aVL": 169,
+    "V3": 71,
+    "V4": 71,
+    "V6": 71,
+    "MCL": 43
+  },
+  "other_names": [],
+  "ecg_count": {
+    "0": 0,
+    "1": 44,
+    "2": 7,
+    ">=3": 4986
+  },
+  "top_ecg_sets": {
+    "II|V|aVR": 2846,
+    "I|II|III|V": 1510,
+    "I|II|V": 131,
+    "II|III|V": 123,
+    "I|II|III|V1|V2|V3|V4|V5|V6|aVF|aVL|aVR": 71,
+    "I|II|III|V1|aVF|aVL|aVR": 56,
+    "I|II|V|aVR": 40,
+    "II|III|V|aVR": 35,
+    "II|V|aVF": 25,
+    "II": 25
+  },
+  "ppg_available": 4681,
+  "ppg_unavailable": 356,
+  "ppg_rate_true": 0.8855,
+  "ppg_rate_false": 0.9469,
+  "ppg_rate_by_split": {
+    "test": 0.9295,
+    "train": 0.9291,
+    "validation": 0.9313
+  },
+  "ecg_effective_count": {
+    "0": 0,
+    "1": 132,
+    "2": 30,
+    ">=3": 4875
+  },
+  "ppg_effective": 4562,
+  "ppg_header_but_not_effective": 119,
+  "ppg_effective_rate_true": 0.8737,
+  "ppg_effective_rate_false": 0.9185,
+  "ppg_effective_rate_by_split": {
+    "test": 0.8983,
+    "train": 0.9044,
+    "validation": 0.9232
+  },
+  "window10s_usable": 5037,
+  "window10s_unusable": 0,
+  "window_read_errors": 0,
+  "nonfinite_events": 161,
+  "flat_events": 262,
+  "run_ge_1s_events": 391,
+  "extreme_events": 636,
+  "near_zero_events": 85,
+  "header_read_failures": 0,
+  "overlap": {
+    "event": {
+      "train-validation": 0,
+      "train-test": 0,
+      "validation-test": 0
+    },
+    "record": {
+      "train-validation": 0,
+      "train-test": 0,
+      "validation-test": 0
+    },
+    "dup_event_rows": 0,
+    "label_conflicts": 0
+  }
+}

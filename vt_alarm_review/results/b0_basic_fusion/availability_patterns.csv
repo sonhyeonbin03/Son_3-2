@@ -1,0 +1,9 @@
+pattern,included,train_n,train_true,train_false,train_%,validation_n,validation_true,validation_false,validation_%,test_n,test_true,test_false,test_%
+"II=1,V=1,PPG=1",True,3387,973,2414,84.46,410,117,293,83.33,393,118,275,82.05
+"II=1,V=1,PPG=0",True,349,147,202,8.7,36,15,21,7.32,47,17,30,9.81
+"II=1,V=0,PPG=1",True,219,29,190,5.46,42,7,35,8.54,31,1,30,6.47
+"II=1,V=0,PPG=0",True,38,2,36,0.95,3,1,2,0.61,3,0,3,0.63
+"II=0,V=1,PPG=1",True,16,10,6,0.4,1,0,1,0.2,5,1,4,1.04
+"II=0,V=1,PPG=0",True,1,0,1,0.02,0,0,0,0.0,0,0,0,0.0
+"II=0,V=0,PPG=1",False,47,2,45,1.16,2,1,1,0.4,3,0,3,0.62
+"II=0,V=0,PPG=0",False,3,0,3,0.07,1,0,1,0.2,0,0,0,0.0

@@ -1,0 +1,66 @@
+{
+  "method": "record-cluster bootstrap (1000 resamples, RandomState(0)), same Validation events, same seeds; Validation only",
+  "n_records": 226,
+  "per_seed": [
+    {
+      "seed": 2026,
+      "d_auroc": -0.0023031655844155674,
+      "d_auprc": -0.0038249579281196544,
+      "auroc_ci": [
+        -0.005653244382265649,
+        0.00128434180892132
+      ],
+      "auprc_ci": [
+        -0.015259470917645604,
+        0.00740135354674305
+      ],
+      "auroc_ci_includes_0": true,
+      "auprc_ci_includes_0": true
+    },
+    {
+      "seed": 2027,
+      "d_auroc": 0.0008624188311686654,
+      "d_auprc": 0.00029150307433389866,
+      "auroc_ci": [
+        -0.0031051204697000482,
+        0.004766118102735017
+      ],
+      "auprc_ci": [
+        -0.008877456151758608,
+        0.009792557589524242
+      ],
+      "auroc_ci_includes_0": true,
+      "auprc_ci_includes_0": true
+    },
+    {
+      "seed": 2028,
+      "d_auroc": 0.009222808441558428,
+      "d_auprc": 0.02399284537477464,
+      "auroc_ci": [
+        -0.0010005414994313146,
+        0.021180740896160916
+      ],
+      "auprc_ci": [
+        -0.0010931919873175015,
+        0.052197111700126454
+      ],
+      "auroc_ci_includes_0": true,
+      "auprc_ci_includes_0": true
+    }
+  ],
+  "three_seed_mean": {
+    "d_auroc": 0.0025940205627705084,
+    "d_auprc": 0.006819796840329628,
+    "auroc_ci": [
+      -0.001247954571837385,
+      0.00707413107952784
+    ],
+    "auprc_ci": [
+      -0.003231596408635712,
+      0.01781768570940686
+    ],
+    "auroc_ci_includes_0": true,
+    "auprc_ci_includes_0": true
+  },
+  "caveat": "Validation \uad00\ucc30\uc774\uba70 \ud1b5\uacc4\uc801 \ud655\uc815\uc801 \uc6b0\uc6d4\uc131\uc774 \uc544\ub2d8; \uac19\uc740 Validation set\uc744 threshold \uc120\ud0dd\uc5d0\ub3c4 \uc37c\ub2e4"
+}

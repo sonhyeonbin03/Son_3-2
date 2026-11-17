@@ -1,0 +1,19 @@
+{
+  "smoke": {
+    "cuda": "NVIDIA GeForce RTX 5060",
+    "amp_dtype": "float16",
+    "out_shape": [
+      64
+    ],
+    "loss": 0.9404177665710449,
+    "grad_norm_finite": true,
+    "val_logits_finite": true,
+    "val_n": 446,
+    "peak_vram_mb": 68.19189453125
+  },
+  "epoch_sec": 0.23304367065429688,
+  "peak_vram_mb": 68.92626953125,
+  "n_params": 16497,
+  "pos_weight": 2.335714285714286,
+  "seed": 2026
+}

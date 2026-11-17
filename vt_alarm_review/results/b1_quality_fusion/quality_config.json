@@ -1,0 +1,50 @@
+{
+  "definition": "technical signal-state index in [0,1]; NOT a diagnostic probability",
+  "computed_on": "raw [290,300) window, non-finite linearly interpolated (before filtering/normalization)",
+  "channels": [
+    "II",
+    "V",
+    "PLETH"
+  ],
+  "components_ecg": [
+    "finite",
+    "longconst",
+    "flat",
+    "extreme",
+    "drift",
+    "hf"
+  ],
+  "components_ppg": [
+    "finite",
+    "longconst",
+    "flat",
+    "extreme",
+    "drift",
+    "hf",
+    "puls"
+  ],
+  "combine": "equal-weight geometric mean of subscores, each floored at 0.01",
+  "unavailable": "a=0 -> q=0; excluded from q statistics",
+  "mapping_constants": {
+    "finite": [
+      0.9,
+      1.0
+    ],
+    "longconst_zero_at": 0.5,
+    "flat_rule": "segment ptp<=1e-3*window ptp, zero_at=0.5",
+    "extreme": [
+      0.01,
+      0.1
+    ],
+    "drift_hf": "1 at Train p50 -> 0 at Train p99",
+    "puls": "0 at Train p01 -> 1 at Train p50"
+  },
+  "not_used": [
+    "label",
+    "model prediction",
+    "absolute amplitude",
+    "PPG unit",
+    "Validation/Test statistics"
+  ],
+  "availability_rule_unchanged": "a=0 only by B0 hard-unusable definition"
+}

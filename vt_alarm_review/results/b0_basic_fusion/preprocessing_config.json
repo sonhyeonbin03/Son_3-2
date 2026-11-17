@@ -1,0 +1,42 @@
+{
+  "window": "[290 s, 300 s) @250 Hz = 2500 samples",
+  "channels": [
+    "II",
+    "V",
+    "PLETH"
+  ],
+  "usable": "header present & not all non-finite & ptp>0 & nonfinite<=10% (linear interpolation) on the actual window",
+  "inclusion": "a_II + a_V >= 1",
+  "ecg": {
+    "band": [
+      0.5,
+      40.0
+    ],
+    "order": 4,
+    "filter": "sosfiltfilt within window",
+    "norm": "E0 train-only per-lead z-score (reused from results/b0_ecg/preprocess_train_stats.json; legacy dir name)",
+    "norm_stats": {
+      "II": {
+        "mean": -3.322546763229184e-05,
+        "std": 0.5492232441902161
+      },
+      "V": {
+        "mean": 0.0003856230468954891,
+        "std": 1.0592411756515503
+      }
+    },
+    "clip": 10.0
+  },
+  "ppg": {
+    "band": [
+      0.5,
+      8.0
+    ],
+    "order": 4,
+    "normalization": "window median removal + 1.4826*MAD scaling (std fallback if MAD<1e-4*raw_ptp but std ok; flat if std<1e-4*raw_ptp -> a_PPG=0)",
+    "clip": 10.0,
+    "units": "NU/mV mixed; absolute amplitude removed per window"
+  },
+  "unavailable_tensor": "all zeros + availability mask",
+  "quality_q": "1.0 (control condition; no real quality info)"
+}

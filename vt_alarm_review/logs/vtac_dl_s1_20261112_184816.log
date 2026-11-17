@@ -1,0 +1,9 @@
+Checking AWS S3 availability...
+Not available on S3. Using PhysioNet.
+Downloading vtac v1.1 (2456 files)
+Source: https://physionet.org/files/vtac/1.1
+Destination: D:\홍성우\설계\3-2설계\vt_alarm_review\data\vtac_v1_1\vtac-1.1
+
+
+Complete: 2389 downloaded, 67 skipped, 0 failed
+Total downloaded: 983.16 MB

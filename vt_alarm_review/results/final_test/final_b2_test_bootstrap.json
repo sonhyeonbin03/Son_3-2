@@ -1,0 +1,112 @@
+{
+  "method": "record-cluster bootstrap, 1000 resamples, RandomState(0); policy re-applied per resample at 80% coverage; B2 \u2212 score-only B1",
+  "coverage": 0.8,
+  "n_records": 224,
+  "caveat": "Validation \uad00\ucc30; CI\uac00 0\uc744 \ud3ec\ud568\ud558\uba74 \uc6b0\uc6d4\uc131 \ud655\uc815 \ubd88\uac00",
+  "results": {
+    "2026": {
+      "d_true_mis_triage": {
+        "point": 0.014598540145985404,
+        "ci95": [
+          -0.028792848074481583,
+          0.05050824702723437
+        ],
+        "ci_includes_0": true
+      },
+      "d_false_alarm_triage": {
+        "point": -0.05555555555555547,
+        "ci95": [
+          -0.09551735833304346,
+          -0.011526549405412548
+        ],
+        "ci_includes_0": false
+      },
+      "d_true_support": {
+        "point": 0.04379562043795626,
+        "ci95": [
+          -0.046162790697674476,
+          0.12689915805587437
+        ],
+        "ci_includes_0": true
+      }
+    },
+    "2027": {
+      "d_true_mis_triage": {
+        "point": 0.021897810218978103,
+        "ci95": [
+          -0.010349165439371623,
+          0.057142857142857134
+        ],
+        "ci_includes_0": true
+      },
+      "d_false_alarm_triage": {
+        "point": -0.00877192982456143,
+        "ci95": [
+          -0.05263505068740458,
+          0.040142382948986664
+        ],
+        "ci_includes_0": true
+      },
+      "d_true_support": {
+        "point": -0.0948905109489051,
+        "ci95": [
+          -0.17908249158249148,
+          0.0
+        ],
+        "ci_includes_0": true
+      }
+    },
+    "2028": {
+      "d_true_mis_triage": {
+        "point": -0.007299270072992706,
+        "ci95": [
+          -0.047981143243700314,
+          0.023631496062992117
+        ],
+        "ci_includes_0": true
+      },
+      "d_false_alarm_triage": {
+        "point": 0.023391812865497075,
+        "ci95": [
+          -0.011671467209947613,
+          0.05995122465791954
+        ],
+        "ci_includes_0": true
+      },
+      "d_true_support": {
+        "point": -0.058394160583941646,
+        "ci95": [
+          -0.1391405460060667,
+          0.013563272574900411
+        ],
+        "ci_includes_0": true
+      }
+    },
+    "mean": {
+      "d_true_mis_triage": {
+        "point": 0.009732360097323601,
+        "ci95": [
+          -0.021136225957897926,
+          0.033346354166666654
+        ],
+        "ci_includes_0": true
+      },
+      "d_false_alarm_triage": {
+        "point": -0.013645224171539941,
+        "ci95": [
+          -0.04294642057736334,
+          0.019053124139829344
+        ],
+        "ci_includes_0": true
+      },
+      "d_true_support": {
+        "point": -0.036496350364963494,
+        "ci95": [
+          -0.10598982970671715,
+          0.033333333333333326
+        ],
+        "ci_includes_0": true
+      }
+    }
+  }
+}

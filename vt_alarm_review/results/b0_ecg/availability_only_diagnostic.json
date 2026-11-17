@@ -1,0 +1,21 @@
+{
+  "features": [
+    "II_usable",
+    "V_usable",
+    "PPG_usable",
+    "n_ecg_usable"
+  ],
+  "results": {
+    "train": {
+      "auroc": 0.5625273988479795,
+      "auprc": 0.3321406410773705,
+      "prevalence": 0.2864532019704433
+    },
+    "validation": {
+      "auroc": 0.5659935088351965,
+      "auprc": 0.32986172908693245,
+      "prevalence": 0.28484848484848485
+    }
+  },
+  "note": "shortcut diagnostic only; not a VT classifier"
+}

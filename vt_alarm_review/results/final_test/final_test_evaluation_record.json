@@ -1,0 +1,95 @@
+{
+  "test_evaluation_executed": true,
+  "executed_at": "2026-11-13T20:31:56+09:00",
+  "note": "\uacf5\uc2dd B0/B1/B2 Test \ucd5c\ucd08(1\ud68c) \ud3c9\uac00. \uc774\ud6c4 \ubaa8\ub378\u00b7q\u00b7threshold\u00b7B2 policy\u00b7coverage \ubcc0\uacbd \uae08\uc9c0",
+  "dataset": "VTaC v1.1 (official split, test)",
+  "n_test_total": 482,
+  "n_test_included": 479,
+  "test_event_ids_sha256": "e54fc713d1a720fa084253c7392bb8928b63a91dcd92f4c3c5cae2a9789d49a9",
+  "seeds": [
+    2026,
+    2027,
+    2028
+  ],
+  "checkpoints": {
+    "B0_seed2026": {
+      "file": "checkpoints\\b0_basic_fusion\\b0_basic_seed2026_best.pt",
+      "sha256": "d16a3540b96b1ed1ede21c04385a314db037f4640aa2877898e5f0d6259753cb"
+    },
+    "B0_seed2027": {
+      "file": "checkpoints\\b0_basic_fusion\\b0_basic_seed2027_best.pt",
+      "sha256": "75cc2a5694d00aa541bf7ee3aaa377d99be46f17875b3f3f172e0f97644a40b6"
+    },
+    "B0_seed2028": {
+      "file": "checkpoints\\b0_basic_fusion\\b0_basic_seed2028_best.pt",
+      "sha256": "5ace0803965b83968a6311f631dcafe80bc80c200f1ed82fd2c6447d32f383c3"
+    },
+    "B1_seed2026": {
+      "file": "checkpoints\\b1_quality_fusion\\b1_quality_seed2026_best.pt",
+      "sha256": "8911299fe75be68ee5f95e4cbf13afc35afcafe0c28ce76e23af0016e596ea4f"
+    },
+    "B1_seed2027": {
+      "file": "checkpoints\\b1_quality_fusion\\b1_quality_seed2027_best.pt",
+      "sha256": "d2989ddcadb390c09ca1259adf5f0e31acaca8c57d24f12420acf46f9d8c5d7b"
+    },
+    "B1_seed2028": {
+      "file": "checkpoints\\b1_quality_fusion\\b1_quality_seed2028_best.pt",
+      "sha256": "8626ad855aa4c2c7773f2cc110db5a0609a42ed8a4ad8cb19fa967e038e98c6e"
+    }
+  },
+  "thresholds": {
+    "B0": {
+      "2026": 0.5555859804153442,
+      "2027": 0.2402394413948059,
+      "2028": 0.4925123453140259
+    },
+    "B1": {
+      "2026": 0.4033905863761902,
+      "2027": 0.3086068332195282,
+      "2028": 0.22936256229877472
+    }
+  },
+  "config_hashes": {
+    "b0_preprocessing_config": "e557fabfe68ad79935ba23d01fd615034e7e08d5f12b4c07677d2be1f0a563dc",
+    "b0_model_config": "b53ff445402371bcb475bf91f517ab679c8268562ce07d5225dc10cfa4edfa3c",
+    "b1_quality_config": "90783111d2cfe963a312ba845383051a90e098cfb20df0fd1d9b5f8155ffcd2d",
+    "b1_quality_train_stats": "3c196cd418c5691f14d25a31c301d9998ed31fa39a0450af31cf3c176103517b",
+    "b2_policy_config": "d9d1ca23e9ac84c2bb27906a921c0c024aa2cc6e2d09ed1d7922ce944de512cf"
+  },
+  "b2_policy": {
+    "coverage_grid": [
+      1.0,
+      0.95,
+      0.9,
+      0.8,
+      0.7
+    ],
+    "primary_coverage": 0.8,
+    "valid_masks": [
+      "111",
+      "110",
+      "101",
+      "011",
+      "100",
+      "010"
+    ]
+  },
+  "results_files": [
+    "final_b0_test_metrics_by_seed.csv",
+    "final_b0_vs_b1_bootstrap.json",
+    "final_b0_vs_b1_test_comparison.csv",
+    "final_b1_ppg_unit_test.csv",
+    "final_b1_quality_stratified_test.csv",
+    "final_b1_test_metrics_by_seed.csv",
+    "final_b2_test_3state_tables.csv",
+    "final_b2_test_bootstrap.json",
+    "final_b2_test_coverage_comparison.csv",
+    "final_b2_test_policy_difference.csv",
+    "final_b2_test_predictions_seed2026.csv",
+    "final_b2_test_predictions_seed2027.csv",
+    "final_b2_test_predictions_seed2028.csv",
+    "final_b2_test_reanalysis.csv",
+    "final_channel_exclusion_effects_test.csv",
+    "final_test_summary.json"
+  ]
+}
