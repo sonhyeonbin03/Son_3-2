@@ -1,0 +1,13 @@
+outputs/
+__pycache__/
+.pytest_cache/
+*.py[cod]
+*.pt
+*.pth
+*.db
+*.sqlite*
+*.dat
+*.hea
+.venv/
+.env
+data/
