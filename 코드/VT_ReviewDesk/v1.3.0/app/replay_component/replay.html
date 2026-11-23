@@ -1,0 +1,15 @@
+<section class="replay" aria-label="사전 기록 재생">
+  <div class="replay-head"><strong>사전 기록 재생</strong><span>전체 10초 AI 분석과 커서 시점의 관찰은 별개입니다.</span></div>
+  <div class="replay-controls">
+    <button type="button" data-action="play" aria-label="기록 재생">재생</button>
+    <button type="button" data-action="reset" aria-label="기록 처음으로">처음으로</button>
+    <button type="button" data-action="full" aria-label="정지한 기록 전체 보기">정지 전체 보기</button>
+    <label>속도 <select data-control="speed" aria-label="재생 속도"><option value="0.25">0.25배</option><option value="0.5">0.5배</option><option value="1" selected>1배</option><option value="2">2배</option><option value="4">4배</option></select></label>
+    <label>정지 구간 보기 <select data-control="zoom" aria-label="정지 파형 확대"><option value="10">10초 전체</option><option value="5">5초</option><option value="2">2초</option><option value="1">1초</option></select></label>
+    <output data-output="time" aria-label="경보 상대 재생 시간">−10.000초</output>
+  </div>
+  <div class="replay-plot"><canvas data-layer="wave"></canvas><canvas data-layer="cursor" tabindex="0" role="img" aria-label="동기 파형 재생. 스페이스로 재생과 정지, 좌우 방향키로 시간 이동, 홈과 엔드로 처음과 끝 이동"></canvas></div>
+  <label class="replay-seek">기록 시간 탐색 <input data-control="seek" type="range" min="0" max="10" step="0.004" value="0" aria-label="기록 시간 탐색" /></label>
+  <output class="replay-values" data-output="values" aria-live="off"></output>
+  <p class="replay-help">재생은 커서 시점까지 파형을 그립니다. 정지 전체 보기를 선택하면 전체 기록을 펼쳐 볼 수 있습니다. 0초 선은 경보 경계이며 VT 시작점이 아닙니다. 파형에 초점을 두고 Space 재생·정지, ←/→ 0.1초, Shift+←/→ 1초, Home/End 처음·끝을 사용할 수 있습니다. 순간별 AI 추론은 수행하지 않습니다.</p>
+</section>
