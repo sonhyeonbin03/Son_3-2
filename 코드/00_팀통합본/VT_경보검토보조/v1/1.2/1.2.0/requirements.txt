@@ -1,0 +1,11 @@
+# Direct dependencies from the verified shared Python 3.13 environment.
+# In an existing shared kernel, check first and preserve installed versions.
+numpy==2.3.5
+scipy==1.17.0
+pandas==2.2.3
+scikit-learn==1.8.0
+torch==2.10.0
+wfdb==4.3.1
+matplotlib==3.11.2
+streamlit==1.67.0
+plotly==7.1.0
