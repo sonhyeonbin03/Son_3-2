@@ -55,7 +55,7 @@ def get_repo(): return ReviewRepository()
 
 
 @st.cache_data(show_spinner="분석 중…", max_entries=24)
-def run_analysis(event, _bundle_key):
+def run_analysis(event, bundle_key):
     meta = get_meta(); row = L.lookup_record(meta, event); return A.analyze_event(row, get_model())
 
 
@@ -96,8 +96,9 @@ row = L.lookup_record(meta, chosen)
 an = run_analysis(chosen, bundle.checkpoint_hash)
 if an.get("ok"):
     logged = st.session_state.setdefault("logged_events", set())
-    if chosen not in logged:
-        try: repo.add_analysis(chosen, an["record"], an, model_info(bundle)); logged.add(chosen)
+    analysis_key = (chosen, bundle.checkpoint_hash)
+    if analysis_key not in logged:
+        try: repo.add_analysis(chosen, an["record"], an, model_info(bundle)); logged.add(analysis_key)
         except StorageError as e: st.warning(f"분석 기록을 저장하지 못했습니다: {e}")
 
 if show_gt: st.caption(f"[개발·평가용] 공식 label: **{get_truth().get(chosen, '?')}** — 검토 판단에 사용하지 마세요.")
