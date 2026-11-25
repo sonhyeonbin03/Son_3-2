@@ -1,0 +1,43 @@
+{
+  "_description": "협업 v2.0 사전 확인용 예시. 자동화가 읽는 실행 설정이 아님.",
+  "repository": {
+    "full_name": "sonhyeonbin03/Son_3-2",
+    "id": 1400890064,
+    "base_branch": "코드-수정-공간",
+    "observed_base_sha": "aaeeaa7f834f31313a1c85011bdd76a58033fe88"
+  },
+  "pilot": {
+    "pr_number": 2,
+    "scope": "read_only",
+    "expected_github_login": "sonhyeonbin03",
+    "schedule": {
+      "time_zone": "Asia/Seoul",
+      "weekdays": [
+        "MO",
+        "TU",
+        "WE",
+        "TH",
+        "FR"
+      ],
+      "local_time": "20:00",
+      "maximum_scheduled_runs": 2
+    }
+  },
+  "operation": {
+    "enabled": false,
+    "initial_code_ref": null,
+    "initial_code_sha": null,
+    "target_code_ref": null,
+    "target_code_sha": null,
+    "deadline_kst": null,
+    "member_roles": null,
+    "team_drive_write_target_id": null,
+    "coordination_backend": null,
+    "required_branch_protection_verified": false,
+    "labels": {
+      "review": "ai-review",
+      "pause": "ai-paused",
+      "pilot": "ai-pilot"
+    }
+  }
+}
