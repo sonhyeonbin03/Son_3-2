@@ -5,7 +5,16 @@
   "coordination_mode": "pilot_only",
   "production_code_writes_enabled": false,
   "protected_base_verified": false,
-  "lock": null,
+  "lock": {
+    "owner_login": "sonhyeonbin03",
+    "run_id": "coordination-probe-A",
+    "mode": "synthetic_probe",
+    "expected_predecessor": "64dab9fcd9c0c06d9afe7ba918c39c0b85b95079"
+  },
   "events": {},
-  "probe": null
+  "probe": {
+    "phase": "contending",
+    "candidate": "A",
+    "external_writes": 0
+  }
 }
