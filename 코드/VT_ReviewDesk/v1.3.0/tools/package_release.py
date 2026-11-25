@@ -27,6 +27,9 @@ LEGACY_DB_OBSERVED_SHA = "d8fa562c15aa59449fd310ba454c7ab862676e20e4cecb13f37811
 RELEASE_ROOT = Path(__file__).resolve().parents[1]
 BASELINE_REL = Path("코드/00_팀통합본/VT_경보검토보조/v1/1.2/1.2.0")
 SOURCE_SUFFIXES = {".py", ".js", ".mjs", ".css", ".html", ".json", ".toml", ".ps1", ".cmd"}
+SOURCE_FILENAMES = {"requirements.txt"}
+ROOT_LAUNCHER_TEMPLATES = {"검토화면_실행.ps1": "tools/root_launcher_templates/검토화면_실행.ps1",
+                           "검토화면_실행.cmd": "tools/root_launcher_templates/검토화면_실행.cmd"}
 GENERATED = {"SOURCE_PROVENANCE.json", "SOURCE_DIFF_MANIFEST.json"}
 EXCLUDED = {"outputs", ".git", ".venv", "venv", "__pycache__", ".pytest_cache", "node_modules", "site-packages"}
 FORBIDDEN_SUFFIXES = {".hea", ".dat", ".npz", ".pt", ".sqlite3", ".sqlite", ".db", ".pyc", ".pyo", ".dll", ".exe", ".pyd"}
@@ -83,7 +86,8 @@ def allowed_payload(path, root):
 def source_paths(release=RELEASE_ROOT):
     return sorted(path for path in release.rglob("*") if path.is_file() and not path.is_symlink()
                   and not set(path.relative_to(release).parts) & EXCLUDED
-                  and path.name not in GENERATED and path.suffix.lower() in SOURCE_SUFFIXES)
+                  and path.name not in GENERATED
+                  and (path.suffix.lower() in SOURCE_SUFFIXES or path.name in SOURCE_FILENAMES))
 
 
 def source_fingerprints(release=RELEASE_ROOT):
@@ -215,7 +219,7 @@ def document_paths(root, documents, final_reports, record_dirs):
     return sorted(selected)
 
 
-def approval_issues(approval, source_map, document_map, binding_hash, preservation_exceptions=()):
+def approval_issues(approval, source_map, document_map, binding_hash, preservation_exceptions=(), evidence_bindings=None):
     if not isinstance(approval, dict):
         return ["Final approval must be a JSON object"]
     expected = {"status": "approved_final", "app_version": APP_VERSION, "model_training_code_version": MODEL_VERSION,
@@ -230,7 +234,47 @@ def approval_issues(approval, source_map, document_map, binding_hash, preservati
         issues.append("Final approval document_sha256 must match the exact explicit document/record keyset and hashes")
     if approval.get("preservation_exceptions") != list(preservation_exceptions):
         issues.append("Final approval must explicitly match preservation_exceptions, including evidence and baseline/current hashes")
+    for key in ("evidence_sha256", "evidence_kind", "evidence_payload_sha256"):
+        expected_map = (evidence_bindings or {}).get(key)
+        if not expected_map or approval.get(key) != expected_map:
+            issues.append("Final approval " + key + " must match the exact explicitly selected evidence keyset and values")
     return issues
+
+
+def provenance_issues(provenance, source_map, document_map, model, preserved):
+    if not isinstance(provenance, dict):
+        return ["Current SOURCE_PROVENANCE must be a JSON object"]
+    expected = {"schema_version": 1, "app_version": APP_VERSION, "model_training_code_version": MODEL_VERSION,
+                "state": "frozen_pending_independent_approval", "source_sha256": source_map,
+                "document_sha256": document_map, "binding_sha256": model["configuration_sha256"],
+                "fixed_model": model["configuration"], "preservation": preserved,
+                "weights_copied_into_local_1_3": False, "training_performed": False,
+                "completion_or_approval_claim": False}
+    return ["Refresh and freeze current SOURCE_PROVENANCE; differs: " + key for key, value in expected.items()
+            if provenance.get(key) != value or (isinstance(value, bool) and provenance.get(key) is not value)]
+
+
+def selected_evidence_bindings(root, reports, files):
+    paths = [item["path"] for item in reports]
+    if len(paths) != len(set(paths)):
+        raise ValueError("Each representative evidence report must be selected once with one explicit kind")
+    return {"evidence_sha256": {item["path"]: item["sha256"] for item in reports},
+            "evidence_kind": {item["path"]: item["kind"] for item in reports},
+            "evidence_payload_sha256": {path.relative_to(root).as_posix(): sha(path) for path in files}}
+
+
+def add_root_launcher_aliases(payload, source_map, root, release=RELEASE_ROOT):
+    aliases = {}
+    for destination, source in ROOT_LAUNCHER_TEMPLATES.items():
+        member = (release / source).relative_to(root).as_posix()
+        if destination in payload or source not in source_map or member not in payload:
+            raise ValueError("Missing reviewed root launcher template or colliding payload: " + source)
+        content = payload[member]
+        if hashlib.sha256(content).hexdigest() != source_map[source]:
+            raise ValueError("Root launcher template differs from the reviewed source: " + source)
+        payload[destination] = content
+        aliases[destination] = {"source": source, "sha256": source_map[source]}
+    return aliases
 
 
 def model_info(report):
@@ -248,6 +292,9 @@ def evidence_issues(kind, report, binding_hash):
     model_binding = info.get("model_binding") or {}
     bound = report.get("binding_sha256") or (model_binding.get("binding_sha256") if isinstance(model_binding, dict) else None)
     issues = []
+    if (report.get("is_fixture") or report.get("fixture") or report.get("synthetic")
+            or re.search(r"fixture|synthetic", str(report.get("source", "")), re.I)):
+        issues.append(kind + " evidence declares fixture/synthetic input")
     for name, actual, expected in (("app", app, APP_VERSION), ("run", run, FIXED_RUN),
                                    ("checkpoint", checkpoint, FIXED_CHECKPOINT), ("binding", bound, binding_hash)):
         if actual != expected:
@@ -365,11 +412,10 @@ def run(args):
                           "status": "inventory_only_not_approval"}, ensure_ascii=False))
         return 0
     evidence_files, reports, blockers = collect_evidence(root, args.evidence, model["configuration_sha256"])
+    evidence_bindings = selected_evidence_bindings(root, reports, evidence_files)
     provenance_path = RELEASE_ROOT / "SOURCE_PROVENANCE.json"
     current_provenance = read_json(provenance_path) if provenance_path.is_file() else {}
-    if (current_provenance.get("source_sha256") != source_map or current_provenance.get("document_sha256") != document_map
-            or current_provenance.get("state") != "frozen_pending_independent_approval"):
-        blockers.append("Refresh and freeze the current source/document provenance before final packaging")
+    blockers.extend(provenance_issues(current_provenance, source_map, document_map, model, preserved))
     if not args.final_report or not args.record_dir or not args.document:
         blockers.append("Explicit versioned final report, development record directory and user documents are required")
     for relative in args.final_report:
@@ -382,7 +428,7 @@ def run(args):
         if not approval_path.is_relative_to((RELEASE_ROOT / "outputs").resolve()):
             raise ValueError("Final approval must belong to this 1.3 outputs directory")
         blockers.extend(approval_issues(read_json(approval_path), source_map, document_map, model["configuration_sha256"],
-                                        preserved["preservation_exceptions"]))
+                                        preserved["preservation_exceptions"], evidence_bindings))
     files = set(source_paths()) | set(docs) | set(evidence_files)
     files.add(RELEASE_ROOT / "requirements.txt")
     for name in GENERATED:
@@ -396,6 +442,7 @@ def run(args):
     for exception in preserved["preservation_exceptions"]:
         files.add(root / exception["evidence_path"])
     payload = {path.relative_to(root).as_posix(): path.read_bytes() for path in sorted(files) if allowed_payload(path, root)}
+    root_launcher_aliases = add_root_launcher_aliases(payload, source_map, root)
     # Only ZIP payload bytes receive the one original-path model reference set.
     # No weights or original outputs are copied into the local 1.3 folder.
     model_dir = model["run_dir"]
@@ -405,6 +452,13 @@ def run(args):
     for name in reference_names:
         path = model_dir / name
         payload[path.relative_to(root).as_posix()] = path.read_bytes()
+    reference_hashes = {"manifest.json": model["configuration"]["manifest_sha256"],
+                        model["configuration"]["checkpoint_name"]: FIXED_CHECKPOINT,
+                        "preprocessing.json": model["configuration"]["preprocessing_file_sha256"]}
+    for name, expected in reference_hashes.items():
+        member = (model_dir / name).relative_to(root).as_posix()
+        if hashlib.sha256(payload[member]).hexdigest() != expected:
+            raise ValueError("Captured model reference differs from the pinned binding: " + name)
     data_root = root / "데이터셋/VTaC/1.1"
     payload["데이터셋/VTaC/1.1/LICENSE.txt"] = (data_root / "LICENSE.txt").read_bytes()
     payload["COMMON_DATA_LINK.json"] = encoded({"dataset": "VTaC 1.1", "shared_data_root": str(data_root),
@@ -413,13 +467,15 @@ def run(args):
         "이 ZIP은 별도 폴더에 풀고 기존 파일을 덮어쓰지 마세요. 공유 Python은 공통환경/shared_python.json의 기존 경로를 재사용합니다.\n"
         "같은 PC의 공통 파형은 COMMON_DATA_LINK.json에 기록된 위치에 유지합니다. 새 폴더에서 PowerShell로 다음을 실행합니다:\n"
         "$env:VTAC_DATA_ROOT = '" + str(data_root).replace("'", "''") + "'\n"
-        "& '.\\코드\\VT_ReviewDesk\\v1.3.0\\launch_1.3.ps1' -NoBrowser\n"
+        "& '.\\검토화면_실행.ps1' -NoBrowser\n"
+        "루트 검토화면_실행.cmd의 기본 실행은 브라우저를 엽니다. 자동 검사는 -NoBrowser로 실행합니다.\n"
         "기본 주소는 127.0.0.1:8502입니다. 가중치 한 세트는 원래1.2 run 경로에 포함하며 현재1.3 코드가 명시적으로 참조합니다.\n"
         "최종 승인 JSON과 명시한 문서·검증 기록을 함께 확인하세요. 새 학습·피드백 학습·임상 효과를 주장하는 배포가 아닙니다.\n").encode("utf-8")
     manifest = {"app_version": APP_VERSION, "model_training_code_version": MODEL_VERSION, "created_utc": utc_now(),
                 "package_status": "completed_evidence_bundle" if not blockers else "not_ready_no_zip_created",
                 "blockers": blockers, "fixed_training_run_id": FIXED_RUN, "checkpoint_sha256": FIXED_CHECKPOINT,
                 "binding_sha256": model["configuration_sha256"], "source_sha256": source_map, "document_sha256": document_map,
+                **evidence_bindings, "root_launcher_aliases": root_launcher_aliases,
                 "evidence": [{key: value for key, value in item.items() if key != "report"} for item in reports],
                 "final_approval": approval_path.relative_to(root).as_posix() if approval_path is not None else None,
                 "model_reference_files": [(model_dir / name).relative_to(root).as_posix() for name in reference_names],
@@ -429,7 +485,13 @@ def run(args):
     if args.dry_run:
         print(json.dumps({"dry_run": True, "ready_for_final_package": not blockers, "blockers": blockers,
                           "payload_files": len(payload), "payload_bytes": sum(map(len, payload.values())),
-                          "model_reference_files": manifest["model_reference_files"]}, ensure_ascii=False, indent=2))
+                          "model_reference_files": manifest["model_reference_files"],
+                          "root_launcher_aliases": root_launcher_aliases,
+                          "review_binding_inputs": {"app_version": APP_VERSION, "model_training_code_version": MODEL_VERSION,
+                              "training_run_id": FIXED_RUN, "checkpoint_sha256": FIXED_CHECKPOINT,
+                              "binding_sha256": model["configuration_sha256"], "source_sha256": source_map,
+                              "document_sha256": document_map, "preservation_exceptions": preserved["preservation_exceptions"],
+                              **evidence_bindings}}, ensure_ascii=False, indent=2))
         return 0
     if blockers:
         raise ValueError("No ZIP created; final acceptance is incomplete: " + "; ".join(blockers))
@@ -442,6 +504,20 @@ def run(args):
     for member, expected in document_map.items():
         if hashlib.sha256(payload[member]).hexdigest() != expected:
             raise ValueError("Packaged document differs from reviewed document: " + member)
+    for member, expected in evidence_bindings["evidence_payload_sha256"].items():
+        if hashlib.sha256(payload[member]).hexdigest() != expected:
+            raise ValueError("Evidence changed during packaging: " + member)
+    captured_provenance = json.loads(payload[provenance_path.relative_to(root).as_posix()].decode("utf-8-sig"))
+    if provenance_issues(captured_provenance, source_map, document_map, model, preserved):
+        raise ValueError("Captured SOURCE_PROVENANCE changed during packaging")
+    captured_approval = json.loads(payload[approval_path.relative_to(root).as_posix()].decode("utf-8-sig"))
+    if approval_issues(captured_approval, source_map, document_map, model["configuration_sha256"],
+                       preserved["preservation_exceptions"], evidence_bindings):
+        raise ValueError("Captured approval changed during packaging")
+    for exception in preserved["preservation_exceptions"]:
+        if (sha(root / exception["resource_project_path"]) != exception["current_sha256"]
+                or hashlib.sha256(payload[exception["evidence_path"]]).hexdigest() != exception["evidence_sha256"]):
+            raise ValueError("The documented legacy DB observation or its evidence changed; review again")
     payload["PACKAGE_MANIFEST.json"] = encoded(manifest)
     payload["SHA256SUMS.txt"] = "".join(hashlib.sha256(value).hexdigest() + "  " + name + "\n"
                                          for name, value in sorted(payload.items())).encode("utf-8")

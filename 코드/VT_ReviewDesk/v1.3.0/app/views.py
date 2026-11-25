@@ -59,9 +59,12 @@ def traces(result, transformed=False, explanation=None, magnitude_limit=0.1):
         figure.add_vline(x=0, line_dash="dot", line_width=1, line_color="#8F9DB0", row=index+1, col=1)
         figure.update_yaxes(gridcolor="#E9EEF5", zeroline=False, nticks=4, row=index+1, col=1)
     figure.update_xaxes(range=[-10, 0], tickvals=[-10, -8, -6, -4, -2, 0],
-                         ticktext=["−10", "−8", "−6", "−4", "−2", "0 경보"], gridcolor="#E1E8F1", zeroline=False)
+                         ticktext=["−10", "−8", "−6", "−4", "−2", "0"], gridcolor="#E1E8F1", zeroline=False)
     figure.update_xaxes(title_text="경보 발생 전 시간 (초)", row=3, col=1)
-    figure.update_layout(height=415, margin=dict(l=38, r=12, t=26, b=35), showlegend=False,
+    figure.add_annotation(x=0,y=1,xref="x3",yref="y3 domain",text="0초 경보 경계",showarrow=False,
+                          xanchor="right",yanchor="top",font=dict(size=10,color="#52667E"),
+                          bgcolor="rgba(255,255,255,.88)",borderpad=2)
+    figure.update_layout(height=415, margin=dict(l=38, r=24, t=26, b=35), showlegend=False,
                           paper_bgcolor="#FFFFFF", plot_bgcolor="#FFFFFF", hovermode="closest",
                           font=dict(family="Malgun Gothic, Segoe UI, sans-serif", size=11, color="#152B45"))
     for annotation in figure.layout.annotations:

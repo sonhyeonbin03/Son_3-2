@@ -1,0 +1,30 @@
+{
+  "app_version": "1.3.0",
+  "model_training_code_version": "1.2.0",
+  "status": "implemented_verified",
+  "final_approval_required": true,
+  "final_approval_report": "outputs/review_20261120T044751Z_01c5df48/approved_final_20261123_v1.0.0.json",
+  "implementation_scope": [
+    "all_input_combinations",
+    "signed_temporal_occlusion",
+    "prerecorded_playback"
+  ],
+  "out_of_scope": [
+    "feedback_training",
+    "model_retraining"
+  ],
+  "model_binding": "config/model_binding.json",
+  "original_1_2_source_modified": false,
+  "legacy_database_activity_exception": {
+    "kind": "legacy_1_2_database_activity",
+    "status": "documented",
+    "resource_project_path": "코드/00_팀통합본/VT_경보검토보조/v1/1.2/1.2.0/outputs/ui_desk_20261117T085505Z_97e6a20c/review_desk.sqlite3",
+    "baseline_sha256": "7cf0c2453cea46a4b4e3eb689f40dcb3f7cfa8ac8bb0653b452334ae10c32720",
+    "current_sha256": "d8fa562c15aa59449fd310ba454c7ab862676e20e4cecb13f37811aeaaa38a22",
+    "evidence_path": "코드/VT_ReviewDesk/v1.3.0/outputs/review_20261120T044751Z_01c5df48/legacy_db_activity_20261123_v1.0.1.json",
+    "evidence_sha256": "7da67c800ece9a7a390cc7a6492e9dd1c1f65babf3615d0c7900419a45dfdbe1",
+    "scope": "이 DB 한 파일의 명시한 baseline/current SHA 쌍에만 적용하는 한정 예외이며 추가 변경으로 확대하지 않습니다.",
+    "cause": "원인 미확정: 기존 1.2 활동은 관찰됐으나 쓰기 주체·정확한 계기는 확인되지 않았습니다.",
+    "final_acknowledgement": "required_in_referenced_final_approval"
+  }
+}

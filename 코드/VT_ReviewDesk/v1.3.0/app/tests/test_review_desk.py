@@ -10,7 +10,7 @@ import pytest
 ROOT = Path(__file__).resolve().parents[2]
 if str(ROOT) not in sys.path:
     sys.path.insert(0,str(ROOT))
-from app import controller, settings, views
+from app import controller, settings, views, condition_selection
 from app.journal import Journal, JournalError
 
 
@@ -209,6 +209,45 @@ def test_no_duplicate_calculation_on_plain_rerender(desk):
     assert client.explanation_calls==[]
 
 
+def test_grid_default_and_current_marker_follow_dropdown_changes(desk):
+    app,configured,client=desk
+    previous_id=None
+    for key in ("011","110","000"):
+        widget(app,"selectbox","비교할 입력 조합").set_value(key).run()
+        assert not app.exception
+        grid=next(item for item in app.dataframe if "현재 조합" in item.value.columns)
+        active=list(grid.value.index[grid.value["현재 조합"]=="현재"])
+        assert len(active)==1
+        assert json.loads(grid.proto.selection_default)["selection"]["rows"]==active
+        assert grid.value.iloc[active[0]]["조합"]==controller.combination_label(next(row for row in latest_context(configured)["combinations"]["rows"] if row["key"]==key))
+        assert grid.proto.id!=previous_id
+        assert grid.proto.placeholder=="—"
+        assert latest_context(configured)["selected_combination"]==key
+        previous_id=grid.proto.id
+
+
+def test_delayed_old_grid_event_cannot_revert_rendered_dropdown(desk):
+    app,configured,client=desk
+    keys=[row["key"] for row in latest_context(configured)["combinations"]["rows"]]
+    context="r_val_e_val"
+    first=app.session_state[condition_selection.slot(context)].copy()
+    widget(app,"selectbox","비교할 입력 조합").set_value("011").run()
+    widget(app,"selectbox","비교할 입력 조합").set_value("110").run()
+    journal=Journal(configured.state_override/"review_desk.sqlite3")
+    count=len(journal.calculations_for("r_val","e_val"))
+    app.session_state["late_old_grid"]={"selection":{"rows":[keys.index("011")]}}
+    assert not condition_selection.grid_changed(app.session_state,"late_old_grid",context,keys,first["revision"],"111")
+    assert not condition_selection.grid_changed(app.session_state,"late_old_grid",context,keys,first["revision"]+1,"011")
+    app.session_state["late_default_dropdown"]="111"
+    assert not condition_selection.dropdown_changed(app.session_state,"late_default_dropdown",context,keys,first["revision"],"111")
+    for _ in range(2):
+        app.run()
+        assert not app.exception
+        assert widget(app,"selectbox","비교할 입력 조합").value=="110"
+        assert latest_context(configured)["selected_combination"]=="110"
+    assert len(journal.calculations_for("r_val","e_val"))==count
+
+
 def test_signed_wave_overlay_excludes_unused_channel():
     client=FixtureClient()
     result=client.analyze_event("r_val","e_val",["PLETH"])
@@ -219,6 +258,10 @@ def test_signed_wave_overlay_excludes_unused_channel():
     assert all(trace.zmin==-.1 and trace.zmax==.1 for trace in maps)
     assert any("미사용" in annotation.text or "제외" in annotation.text for annotation in figure.layout.annotations)
     assert sum(shape.type=="line" for shape in figure.layout.shapes)==3
+    assert tuple(figure.layout.xaxis3.range)==(-10,0)
+    assert figure.layout.xaxis3.ticktext[-1]=="0"
+    boundary=next(annotation for annotation in figure.layout.annotations if annotation.text=="0초 경보 경계")
+    assert boundary.x==0 and boundary.xanchor=="right" and boundary.xref=="x3"
 
 
 def test_journal_rejects_cross_event_and_incomplete_assessment(tmp_path):

@@ -11,7 +11,7 @@ if str(CODE_ROOT) not in sys.path:
 import numpy as np
 import pandas as pd
 import streamlit as st
-from app import controller as control, views, replay
+from app import controller as control, views, replay, condition_selection
 from app.journal import Journal, JournalError
 from app.settings import (Settings, VERSION, MODEL_TRAINING_VERSION, CHANNELS, CHANNEL_LABELS,
                           STATUSES, ASSESSMENTS, get_settings, review_directory)
@@ -45,12 +45,12 @@ def explanation_calculation(record, event, exclusions, config, identity, stamp, 
     return _client.explain_event(record, event, excluded=list(exclusions), config=config)
 
 
-def select_grid_row(grid_key, selected_key, keys):
-    state = st.session_state.get(grid_key, {})
-    selection = state.get("selection", {})
-    indices = selection.get("rows", [])
-    if indices and 0 <= indices[0] < len(keys):
-        st.session_state[selected_key] = keys[indices[0]]
+def select_grid_row(grid_key, context, keys, revision, rendered_value):
+    condition_selection.grid_changed(st.session_state,grid_key,context,keys,revision,rendered_value)
+
+
+def select_dropdown(widget_key, context, keys, revision, rendered_value):
+    condition_selection.dropdown_changed(st.session_state,widget_key,context,keys,revision,rendered_value)
 
 
 st.markdown("<div class='desk-mast'><strong>VT Review Desk</strong><span>같은 모델의 입력 조합과 모델 점수 영향 추정을 함께 검토합니다.</span></div>", unsafe_allow_html=True)
@@ -111,23 +111,29 @@ except Exception as exc:
 original_mask = np.asarray(base.get("original_mask", base.get("mask", [False]*3)), dtype=bool)
 row_lookup = {item["key"]: item for item in combination_rows}
 base_key = next((item["key"] for item in combination_rows if item.get("is_base")), combination_rows[0]["key"])
-combo_widget_key = f"desk_combo_{record}_{event}"
+selection_context = f"{record}_{event}"
+row_keys = list(row_lookup)
+selection_state = condition_selection.ensure(st.session_state,selection_context,row_keys,base_key)
 baseline_key, window_key, stride_key = (f"desk_{name}_{record}_{event}" for name in ("baseline", "window", "stride"))
 pending = st.session_state.pop("desk_restore", None)
 if pending and pending["record"] == record and pending["event"] == event:
     candidate = pending.get("selected_key")
     if candidate in row_lookup:
-        st.session_state[combo_widget_key] = candidate
+        condition_selection.choose(st.session_state,selection_context,row_keys,candidate,force_revision=True)
+        selection_state = condition_selection.ensure(st.session_state,selection_context,row_keys,base_key)
     old_config = pending.get("config", {})
     for key, field, valid in ((baseline_key,"baseline",["zero","channel_median","linear"]),
                               (window_key,"window_seconds",[0.5,1.0,2.0]), (stride_key,"stride_seconds",[0.2,0.5,1.0])):
         if old_config.get(field) in valid:
             st.session_state[key] = old_config[field]
-if st.session_state.get(combo_widget_key) not in row_lookup:
-    st.session_state[combo_widget_key] = base_key
+selected_key = selection_state["value"]
+selection_revision = selection_state["revision"]
+layout_identity = control.digest(row_keys)[:8]
+combo_widget_key = f"desk_combo_{record}_{event}_{selection_revision}_{layout_identity}"
 combo_header = st.container(key="desk_combination_selection").columns([2, 3])
-selected_key = combo_header[0].selectbox("비교할 입력 조합", list(row_lookup),
-                                       format_func=lambda key: control.combination_label(row_lookup[key]) + (" / 전체 가용 입력" if row_lookup[key].get("is_base") else ""), key=combo_widget_key)
+combo_header[0].selectbox("비교할 입력 조합", row_keys,index=row_keys.index(selected_key),
+                         format_func=lambda key: control.combination_label(row_lookup[key]) + (" / 전체 가용 입력" if row_lookup[key].get("is_base") else ""),
+                         key=combo_widget_key,on_change=partial(select_dropdown,combo_widget_key,selection_context,row_keys,selection_revision,selected_key))
 selected_row = row_lookup[selected_key]
 excluded = list(selected_row.get("excluded", []))
 comparison = calculation(record, event, tuple(excluded), identity, stamp, generation, client) if excluded else base
@@ -229,10 +235,11 @@ with combo_tab:
     st.markdown("### 같은 모델의 입력 조합 비교")
     st.caption("● 포함 / — 이 조합에서 제외 / × 기록·전처리 기준 사용 불가. 모든 행은 가용 입력의 부분집합입니다.")
     st.plotly_chart(views.combination_figure(bundle,selected_key),width="stretch",config={"displaylogo":False})
-    grid_key = f"desk_combo_grid_{record}_{event}"
-    st.dataframe(control.table_rows(bundle),hide_index=True,width="stretch",height=min(420,45*len(combination_rows)+42),
-                 key=grid_key,on_select=partial(select_grid_row,grid_key,combo_widget_key,list(row_lookup)),selection_mode="single-row")
-    st.caption("행을 선택하면 상단 조합 선택과 파형·영향 추정·저장 조건이 함께 바뀝니다. 키보드로는 상단 조합 선택을 사용할 수 있습니다.")
+    grid_key = f"desk_combo_grid_{record}_{event}_{selection_revision}_{selected_key}_{layout_identity}"
+    st.dataframe(control.table_rows(bundle,selected_key),hide_index=True,width="stretch",height=min(420,45*len(combination_rows)+42),
+                 key=grid_key,on_select=partial(select_grid_row,grid_key,selection_context,row_keys,selection_revision,selected_key),selection_mode="single-row",
+                 selection_default={"selection":{"rows":[row_keys.index(selected_key)]}},placeholder="—")
+    st.caption("현재 조합 열과 선택된 행은 실제 분석 조건을 표시합니다. 행을 선택하면 상단 조합 선택과 파형·영향 추정·저장 조건이 함께 바뀝니다. 키보드로는 상단 조합 선택을 사용할 수 있습니다.")
     if comparison.get("state") == "defer":
         st.info("선택 조합은 판단 보류입니다. ECG가 없는 조합이나 실패 조건에 임의 점수를 부여하지 않습니다.")
     st.caption("고정 임계값은 전체 입력에 대해 val에서 선택한 값입니다. 제외 조합마다 최적으로 검증된 기준이 아니며 여러 조합의 결과를 독립 투표나 신뢰도로 해석하지 않습니다.")

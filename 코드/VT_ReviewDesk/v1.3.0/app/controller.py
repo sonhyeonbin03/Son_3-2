@@ -112,13 +112,13 @@ def combination_label(row):
     return "+".join(included) if included else "입력 없음"
 
 
-def table_rows(bundle):
+def table_rows(bundle, selected_key=None):
     import pandas as pd
     base_state = bundle.get("base", {}).get("state")
     data = []
     for row in bundle.get("rows", []):
         mask, original = row["mask"], row["original_mask"]
-        entry = {"조합": combination_label(row)}
+        entry = {"현재 조합": "현재" if row["key"] == selected_key else "", "조합": combination_label(row)}
         for index, name in enumerate(("ECG II", "ECG V", "PPG")):
             entry[name] = "포함" if mask[index] else ("사용자 제외" if original[index] else "기록/전처리 사용 불가")
         entry.update({"모델 점수": row.get("score"), "전체 대비 변화": row.get("delta_score"),
