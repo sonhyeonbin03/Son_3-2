@@ -33,3 +33,17 @@
 테스트·CI 실행·실제 B0 추론: **미실행 · 이번 범위에서 제외**.
 Python 구문 검사와 앱 실행도 수행하지 않았다. 위 동작은 소스에서 확인한 변경 의도이며 실행 검증 결과가 아니다.
 이 변경은 조민수 계정의 AI가 작성했다. 실제 사람의 승인·병합은 별도로 확인한다.
+
+## 후속 단위 · 2026-11-25 · 판단 없는 완료 저장 거절
+
+- 수정 기준 Head: `c9da9103f7886ef3af1313d3437b53f2f9fc7c09`. 기존 PR #7을 재사용한다.
+- 초기 `storage.py` @ `a40835c9dde2e72880114de926df55d83dbf39c8`와 현재 저장 코드는 허용 목록만 확인하므로 `검토 완료 + 판정 보류` 조합도 저장한다. 현재 `app.py`에서 새 검토 의견의 기본값은 `판정 보류`다.
+- 목표 `app/journal.py::Journal.add_note` @ `a4f94984b873e45885cf8b2753e96f275fd0e12d`는 완료 상태와 `ASSESSMENTS[0]` 조합을 트랜잭션 전에 거절한다. `app/settings.py`의 첫 값은 `아직 선택하지 않음`이다.
+- 이 규칙을 초기 API의 기본값 `판정 보류`에 대응시켜 `ReviewRepository.save`에 적용한다. 판단하기 어려운 검토는 기존의 명시적 의견 `확인 불가`로 완료할 수 있다. `미검토/검토 중 + 판정 보류`는 유지한다.
+- 거절은 DB 연결과 INSERT 전에 발생하므로 이 요청으로 현재 검토 행·이력을 추가하거나 수정하지 않는다. 기존 행을 소급 수정하지 않으며 UI·공개 API·DB 스키마를 바꾸지 않는다.
+- Drive 원시 파일 응답의 base64 본문을 확보하여 GitHub 고정 참조의 base64 본문(전송 공백 제거)과 완전히 일치함을 확인했다. 이는 파일 바이트 대조이며 앱·테스트·검사 스크립트 실행이 아니다. 앞 절의 본문 조회 불가는 첫 단위 당시의 한계이며 이번 단위에서 아래 3개 파일은 해소했다.
+  - `app/journal.py`: 5262 bytes, Git blob `9f35873af27dc8540ea4448f26ed8859760c614f`, https://drive.google.com/file/d/1kr6tKfZli1rmHoXfHnC_RGLT4ObpVtCA/view
+  - `app/settings.py`: 3367 bytes, Git blob `aa612bcd8b172615124ca7efc07594e908c34fae`, https://drive.google.com/file/d/1yRVaDYKuGbaGIcyLZXMYImowrzq_LroI/view
+  - `app/storage_guard.py`: 4949 bytes, Git blob `46fda6e85dcbcc8a98659bb14843c608adaaa983`, https://drive.google.com/file/d/1Q14iCaKwTYrDYZL6KixEtBsHEY6MEtu2/view
+- 전체 목표 ZIP 해시·모든 파일의 일치를 주장하지 않는다. calculations/notes와 계산 스냅샷 연결은 여전히 미완료다. 기존 데이터의 기본 의견과 명시적 보류 의도를 자동 구별할 수 없으므로 소급 변환하지 않는다.
+- AI 작성: `storage.py`의 완료 조건 검사와 이 문서의 후속 절. 테스트·CI 실행·실제 B0 추론: **미실행 · 이번 범위에서 제외**. 구문 검사·앱·스크립트도 실행하지 않았다.

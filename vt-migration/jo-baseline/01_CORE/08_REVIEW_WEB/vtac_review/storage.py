@@ -60,6 +60,9 @@ class ReviewRepository:
         if status not in STATUSES:raise ValueError('검토 상태 오류')
         if assessment not in ASSESSMENTS:raise ValueError('검토 의견 오류')
         if confidence not in CONFIDENCES:raise ValueError('확신도 오류')
+        # Match the target journal: a completed review needs an explicit assessment.
+        if status=='검토 완료' and assessment==ASSESSMENTS[0]:
+            raise ReviewStorageError('검토 완료로 저장하려면 검토 의견을 선택해 주세요. 판단이 어려우면 확인 불가를 선택해 주세요.')
         if note is None:
             note=''
         if not isinstance(note,str) or len(note)>3000:
