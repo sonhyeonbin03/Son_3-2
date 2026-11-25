@@ -1,0 +1,11 @@
+{
+  "schema_version": 1,
+  "repository_id": 1400890064,
+  "state_ref": "automation/vt-state",
+  "coordination_mode": "pilot_only",
+  "production_code_writes_enabled": false,
+  "protected_base_verified": false,
+  "lock": null,
+  "events": {},
+  "probe": null
+}
