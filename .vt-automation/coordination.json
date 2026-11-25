@@ -17,5 +17,41 @@
     "sibling_ref_update_rejected_non_fast_forward": true,
     "disjoint_authenticated_accounts_verified": false,
     "external_writes": 0
+  },
+  "isolated_migration": {
+    "enabled": true,
+    "issue": 5,
+    "baseline_pr": 6,
+    "baseline_sha": "a40835c9dde2e72880114de926df55d83dbf39c8",
+    "target_branch": "코드-수정-공간",
+    "ends_at": "2026-11-28T23:59:00+09:00",
+    "required_validation": "source_review",
+    "execution_tests_required": false,
+    "b0_runtime_required": false,
+    "allow_role_branch_commits": true,
+    "allow_role_pull_request_updates": true,
+    "allow_base_direct_writes": false,
+    "allow_auto_merge": false,
+    "role_branches": [
+      {
+        "role": "팀원 1",
+        "name": "홍성우",
+        "branch": "migration/team-1-structure",
+        "scope": "앱 진입점·폴더 구조·인터페이스"
+      },
+      {
+        "role": "팀원 2",
+        "name": "손현빈",
+        "branch": "migration/team-2-logic",
+        "scope": "핵심 로직·데이터 입력·고정 B0 연결",
+        "github_id": "sonhyeonbin03"
+      },
+      {
+        "role": "팀원 3",
+        "name": "조민수",
+        "branch": "migration/team-3-stability",
+        "scope": "호환성·예외 처리·안정성 코드"
+      }
+    ]
   }
 }
