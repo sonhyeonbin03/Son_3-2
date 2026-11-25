@@ -5,16 +5,17 @@
   "coordination_mode": "pilot_only",
   "production_code_writes_enabled": false,
   "protected_base_verified": false,
-  "lock": {
-    "owner_login": "sonhyeonbin03",
-    "run_id": "coordination-probe-A",
-    "mode": "synthetic_probe",
-    "expected_predecessor": "64dab9fcd9c0c06d9afe7ba918c39c0b85b95079"
-  },
+  "lock": null,
   "events": {},
   "probe": {
-    "phase": "contending",
-    "candidate": "A",
+    "status": "passed",
+    "claim_parent_sha": "64dab9fcd9c0c06d9afe7ba918c39c0b85b95079",
+    "winning_claim_sha": "2c402709146106e418d56023c580426c0e97a648",
+    "rejected_sibling_sha": "d21d6e97fcd6a347ebd800278ad7c3023c42f49e",
+    "parallel_acknowledged_successes": 1,
+    "exact_winner_readback": true,
+    "sibling_ref_update_rejected_non_fast_forward": true,
+    "disjoint_authenticated_accounts_verified": false,
     "external_writes": 0
   }
 }
