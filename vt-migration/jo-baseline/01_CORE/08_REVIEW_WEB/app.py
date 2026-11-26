@@ -241,8 +241,9 @@ def advanced_analysis(event,wave,score,pathroot):
 
 
 def feedback_panel(event,row,repo):
-    old=repo.get(event) or {}
-    with st.form(f'feedback_form_{event}',clear_on_submit=False):
+    record=str(row['record'])
+    old=repo.get(event,record) or {}
+    with st.form(f'feedback_form_{(record,event)!r}',clear_on_submit=False):
         c1,c2,c3=st.columns(3)
         with c1:status=st.selectbox('검토 상태',STATUSES,index=STATUSES.index(old.get('status','미검토')))
         with c2:assessment=st.selectbox('검토 의견',ASSESSMENTS,index=ASSESSMENTS.index(old.get('assessment','판정 보류')))
@@ -252,10 +253,10 @@ def feedback_panel(event,row,repo):
         retrain=st.checkbox('향후 별도 모델 개선 후보로 표시 (자동 재학습 아님)',value=bool(old.get('retrain_candidate',0)))
         if st.form_submit_button('검토 내용 저장',type='primary'):
             try:
-                repo.save(event,str(row['record']),status,assessment,confidence,note,retrain)
+                repo.save(event,record,status,assessment,confidence,note,retrain)
                 st.success('검토 내용이 별도 SQLite DB에 저장되었습니다. 공식 Test/모델에는 반영되지 않습니다.')
             except Exception as exc:st.error(str(exc))
-    hist=repo.history(event)
+    hist=repo.history(event,record)
     if hist:
         with st.expander(f'검토 변경 이력 ({len(hist)}회)'):
             st.dataframe(pd.DataFrame(hist),hide_index=True,use_container_width=True)

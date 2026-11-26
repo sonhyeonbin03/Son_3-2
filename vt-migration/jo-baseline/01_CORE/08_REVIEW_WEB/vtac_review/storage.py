@@ -84,12 +84,16 @@ class ReviewRepository:
                        (event,record,status,assessment,confidence,note,int(retrain_candidate),created,now))
             db.execute('''INSERT INTO review_history(event,changed_utc,status,assessment,confidence,note,retrain_candidate)
                         VALUES(?,?,?,?,?,?,?)''',(event,now,status,assessment,confidence,note,int(retrain_candidate)))
-        return self.get(event)
+        return self.get(event,record)
 
-    def get(self,event:str):
+    def get(self,event:str,record:str=None):
+        """Scope to the current record when supplied; keep legacy event-only callers."""
         with self._db() as db:
             db.row_factory=sqlite3.Row
-            row=db.execute('SELECT * FROM reviews WHERE event=?',(event,)).fetchone()
+            if record is None:
+                row=db.execute('SELECT * FROM reviews WHERE event=?',(event,)).fetchone()
+            else:
+                row=db.execute('SELECT * FROM reviews WHERE event=? AND record=?',(event,record)).fetchone()
             return dict(row) if row else None
 
     def all_reviews(self):
@@ -98,10 +102,16 @@ class ReviewRepository:
             rows=db.execute('SELECT * FROM reviews ORDER BY updated_utc DESC').fetchall()
             return [dict(r) for r in rows]
 
-    def history(self,event:str):
+    def history(self,event:str,record:str=None):
+        """The legacy history has no record column; check its current review owner."""
         with self._db() as db:
             db.row_factory=sqlite3.Row
-            rows=db.execute('SELECT * FROM review_history WHERE event=? ORDER BY id DESC',(event,)).fetchall()
+            if record is None:
+                rows=db.execute('SELECT * FROM review_history WHERE event=? ORDER BY id DESC',(event,)).fetchall()
+            else:
+                rows=db.execute('''SELECT h.* FROM review_history AS h
+                                   JOIN reviews AS r ON r.event=h.event
+                                   WHERE h.event=? AND r.record=? ORDER BY h.id DESC''',(event,record)).fetchall()
             return [dict(r) for r in rows]
 
     def export_csv(self,only_candidates:bool=False)->bytes:

@@ -47,3 +47,16 @@ Python 구문 검사와 앱 실행도 수행하지 않았다. 위 동작은 소�
   - `app/storage_guard.py`: 4949 bytes, Git blob `46fda6e85dcbcc8a98659bb14843c608adaaa983`, https://drive.google.com/file/d/1Q14iCaKwTYrDYZL6KixEtBsHEY6MEtu2/view
 - 전체 목표 ZIP 해시·모든 파일의 일치를 주장하지 않는다. calculations/notes와 계산 스냅샷 연결은 여전히 미완료다. 기존 데이터의 기본 의견과 명시적 보류 의도를 자동 구별할 수 없으므로 소급 변환하지 않는다.
 - AI 작성: `storage.py`의 완료 조건 검사와 이 문서의 후속 절. 테스트·CI 실행·실제 B0 추론: **미실행 · 이번 범위에서 제외**. 구문 검사·앱·스크립트도 실행하지 않았다.
+
+## 후속 단위 · 2026-11-26 · 현재 기록에 속한 검토만 조회
+
+- 수정 기준 Head: `b1acecd13407ae01906306f20ac7d3ce90c0e702`. PR #7과 피드백을 먼저 읽었다. 이번 조회 시 PR #7은 열린 Draft이며 등록된 댓글·리뷰는 없었다.
+- 기존 저장은 같은 event를 다른 record로 덮어쓰지 못하게 하지만, `get(event)`와 `history(event)` 및 화면의 호출은 record를 확인하지 않았다. 같은 event가 다른 record에서 선택되면 기존 소유자의 메모와 이력이 화면에 보일 수 있었다.
+- `ReviewRepository.get(event, record=None)`와 `history(event, record=None)`에 선택적 record 인자를 추가했다. record를 전달하면 현재 reviews 행의 record가 일치할 때만 결과를 반환한다. 불일치 시 현재 검토는 None, 이력은 빈 목록이다. 인자를 생략한 기존 호출의 event-only 동작과 반환 필드는 유지한다.
+- 저장 후 반환도 `get(event, record)`를 사용한다. 화면의 `feedback_panel`은 현재 row의 record를 get/save/history에 일관되게 전달하며, Streamlit form 키도 (record,event) 쌍으로 구분한다. 다른 record의 입력 상태가 같은 form 키를 공유하지 않게 한다.
+- 목표 `app/journal.py::notes_for(record,event)` 및 `calculations_for(record,event)`의 record/event 조회 경계를 초기 feedback API에 부분 적용했다. 목표의 calculations/notes 스키마 전체를 옮긴 것은 아니다.
+- 목표 출처는 기존 고정 커밋 `a4f94984b873e45885cf8b2753e96f275fd0e12d`이다. 지정 Drive 원시 파일과 GitHub 고정 참조의 base64 본문을 전송 공백 제거 후 다시 비교했고, journal.py(`9f35873af27dc8540ea4448f26ed8859760c614f`)와 storage_guard.py(`46fda6e85dcbcc8a98659bb14843c608adaaa983`)가 각각 일치했다. 초기 PR #6의 실제 병합 SHA도 재확인했다.
+- 성우 PR #8의 Head `49589ab8d72cbc86f7bfdd7d407ffe66b93f36ed`는 app/streamlit_app.py와 run_windows.ps1만 바꾼다. 이번 단위의 app.py·storage.py·이 문서와 직접 겹치지 않는다. 다른 브랜치 변경을 가져오거나 병합하지 않았다.
+- 현빈이 개인 폴더에 작성한 작업보고서를 읽었으며 공유 Drive에는 쓰지 않았다. 조회 시점의 team-2-logic과 기준 브랜치는 초기 SHA `a40835c9dde2e72880114de926df55d83dbf39c8`와 같았다. 이 사실만으로 다른 계정의 수동 실행 성공·실패를 판정하지 않는다.
+- 한계: review_history에는 record 열이 없어 현재 reviews 소유자와 JOIN한다. 기존 데이터가 과거에 다른 record로 재할당된 적이 있다면 개별 이력의 원래 소속을 복원·검증할 수 없다. event-only 외부 호출은 호환성을 위해 유지한다. 복합 기본키, 과거 데이터 변환, 계산 스냅샷 및 B0 연결은 여전히 후속 작업이다.
+- AI 작성 범위: storage.py의 record 선택 조회와 저장 반환, app.py의 feedback_panel 호출·form 키, 이 문서의 후속 절. 테스트·CI 실행·실제 B0 추론: **미실행 · 이번 범위에서 제외**. 앱·검사 코드·구문 검사·모델·스크립트를 실행하지 않았다. 소스 대조 및 원격 반영 확인만 수행하며 동작 검증 통과를 주장하지 않는다.
