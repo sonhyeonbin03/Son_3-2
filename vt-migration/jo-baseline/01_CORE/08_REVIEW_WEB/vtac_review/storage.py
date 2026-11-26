@@ -84,7 +84,10 @@ class ReviewRepository:
                        (event,record,status,assessment,confidence,note,int(retrain_candidate),created,now))
             db.execute('''INSERT INTO review_history(event,changed_utc,status,assessment,confidence,note,retrain_candidate)
                         VALUES(?,?,?,?,?,?,?)''',(event,now,status,assessment,confidence,note,int(retrain_candidate)))
-        return self.get(event,record)
+            # Read our own write before commit; do not report a later read failure as a failed save.
+            db.row_factory=sqlite3.Row
+            saved=dict(db.execute('SELECT * FROM reviews WHERE event=? AND record=?',(event,record)).fetchone())
+        return saved
 
     def get(self,event:str,record:str=None):
         """Scope to the current record when supplied; keep legacy event-only callers."""
