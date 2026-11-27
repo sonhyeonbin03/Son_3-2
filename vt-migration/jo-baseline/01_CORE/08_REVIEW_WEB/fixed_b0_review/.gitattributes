@@ -1,0 +1,3 @@
+# Model binding compares these working-tree files with fixed byte hashes.
+vt_review/*.py -text
+config/model_binding.json -text
