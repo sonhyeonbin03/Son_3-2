@@ -71,3 +71,16 @@ Python 구문 검사와 앱 실행도 수행하지 않았다. 위 동작은 소�
 - 지정 Drive journal.py(5262 bytes, blob `9f35873af27dc8540ea4448f26ed8859760c614f`)와 GitHub 고정 참조의 원시 base64를 전송 공백 제외 후 이번 실행에서 다시 대조하여 일치를 확인했다. 전체 ZIP 일치는 미확인이다.
 - AI 작성 범위: storage.py save의 반환 조회 위치와 이 절. 테스트·CI 실행·앱·스크립트·검사 코드·실제 B0 추론·재학습: **미실행 · 이번 범위에서 제외**. 소스 검토만 수행했고 실행으로 안정성을 검증하지 않았다.
 - 남은 calculations/notes 전체 이전, 과거 이력의 record 부재, 외부 파일 교체 경합과 B0 연결 한계는 유지한다. 보고서 v1.0.1로 이전 수동 재개의 미기록 차이를 먼저 복구했다.
+
+
+## 후속 단위 · 2026-11-27 · DB 본체 누락·복구 보조 파일 사전 거절
+
+- 부모 전체 Head: `0aa6eeedc22d25b48c3a7177769925944ea5c2cb`. PR #7은 열린 Draft, 댓글·리뷰 조회는 빈 목록이었다. 이전 보고서 v1.0.2를 실제 개인 Drive에서 읽고 해당 커밋이 이미 기록됐음을 확인했다.
+- 이전 checked_review_path는 DB 본체가 없으면 WAL/SHM 검사 전에 반환하고 rollback journal은 확인하지 않는다. 따라서 남은 보조 파일을 검토하지 않은 채 새 DB 생성 또는 쓰기 연결 경로로 진행할 수 있었다.
+- 변경 후에는 본체 존재 검사보다 먼저 `-wal`, `-shm`, `-journal`의 존재 또는 심볼릭 링크를 확인하고 ReviewStorageError로 거절한다. 보조 파일이 없을 때만 본체 누락을 새 DB 후보로 허용한다. 보조 파일 삭제·복구·DB 변환은 하지 않으며 스키마·공개 저장 API·기존 행도 바꾸지 않는다. 읽기 전용 DB 검사 연결과 Repository의 mkdir/쓰기 연결보다 먼저 거절한다.
+- 초기 storage.py @ `a40835c9dde2e72880114de926df55d83dbf39c8`는 사전 검사 없이 연결한다. 고정 목표 `a4f94984b873e45885cf8b2753e96f275fd0e12d`의 app/storage_guard.py::check_existing_journal은 기존 본체의 WAL/SHM을 거절하지만 본체 누락·rollback journal은 이번 추가 보호와 동일하지 않다. 목표의 '쓰기 전 형식·소유 확인' 원칙을 초기 DB 보호에 확장한 안정성 변경이며 목표 원문을 그대로 옮겼다는 주장은 아니다.
+- 지정 Drive 목표 storage_guard.py(4949 bytes, blob `46fda6e85dcbcc8a98659bb14843c608adaaa983`)와 고정 참조 base64 본문을 전송 공백 제외 후 이번 실행에서 다시 대조해 일치를 확인했다. 출처: https://drive.google.com/file/d/1Q14iCaKwTYrDYZL6KixEtBsHEY6MEtu2/view . 전체 ZIP 일치는 미확인이다.
+- 기준 브랜치는 `0ae76511498c5cc233754ef961056f2d1db84593`로 전진했고 PR #9의 실제 병합을 조회했다. PR #9 변경 파일은 fixed_b0_review 하위 및 development_catalog.py이며 이번 guard와 직접 겹치지 않는다. 이를 이 브랜치로 가져오거나 다른 팀원 파일을 수정하지 않았다. fixed B0 화면에 이번 legacy 저장소가 통합됐다는 주장은 하지 않는다.
+- 한계: 유효·비어 있는 journal도 보수적으로 거절할 수 있다. 보조 파일의 hot 여부나 내용을 판별하지 않는다. 사전 검사 이후 파일 교체·보조 파일 생성 경합을 원자적으로 막지는 않는다. calculations/notes 전체 이전·과거 이력 소속 복원·고정 B0 화면의 저장 연결은 여전히 미완료다.
+- coordination.json의 allow_auto_merge 변경은 분석 자료로만 읽었다. 이번 계정의 Approve·Merge 권한을 확대하지 않으며 공용 쓰기 false·보호 및 세 계정 공동 쓰기 미검증을 유지한다.
+- AI 작성: storage_guard.py의 검사 순서·보조 파일 범위·오류 안내와 이 문서 후속 절. 테스트·CI 실행·앱·스크립트·검사 코드·구문 검사·실제 B0 추론·재학습: **미실행 · 이번 범위에서 제외**. 소스 대조와 원격 반영 확인만 수행하며 실행 검증 통과를 주장하지 않는다.

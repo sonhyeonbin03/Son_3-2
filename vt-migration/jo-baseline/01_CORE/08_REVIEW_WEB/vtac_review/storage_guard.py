@@ -46,12 +46,15 @@ def checked_review_path(path):
             protected.append(Path(os.environ['VTAC_DATA_ROOT']).expanduser().resolve())
         if any(target == root or root in target.parents for root in protected):
             raise ReviewStorageError('원본 데이터 폴더에는 검토 DB를 저장할 수 없습니다.')
+        # Check sidecars even when the main DB is missing. Do not let SQLite
+        # create/open a file beside unverified WAL or rollback recovery state.
+        sidecars = [Path(str(target) + suffix) for suffix in ('-wal', '-shm', '-journal')]
+        if any(sidecar.exists() or sidecar.is_symlink() for sidecar in sidecars):
+            raise ReviewStorageError('검토 DB의 WAL/SHM 또는 rollback journal 보조 파일이 남아 있어 안전하게 확인할 수 없습니다. 보조 파일을 자동 복구·삭제하지 않습니다. 사용 중인 연결을 종료하고 기존 DB를 별도로 확인하거나 새 DB 경로를 선택해 주세요.')
         if not target.exists():
             return target
         if not target.is_file() or target.stat().st_size == 0:
             raise ReviewStorageError('기존 저장 위치가 비어 있는 파일 또는 DB가 아닌 경로입니다. 새 DB 경로를 선택해 주세요.')
-        if any(Path(str(target) + suffix).exists() for suffix in ('-wal', '-shm')):
-            raise ReviewStorageError('기존 DB에 WAL 상태가 있어 안전하게 확인할 수 없습니다. 사용 중인 연결을 종료한 뒤 다시 열어 주세요.')
         _check_existing_database(target)
         return target
     except ReviewStorageError:
@@ -65,7 +68,7 @@ def _check_existing_database(path):
     try:
         # URI encoding handles Korean, spaces, # and ? in Windows/POSIX paths.
         # immutable=1 prevents recovery/sidecar writes during this preflight.
-        # Existing WAL/SHM files are rejected before inspecting the main file.
+        # WAL/SHM and rollback journals are rejected before inspecting the main file.
         db = sqlite3.connect(path.as_uri() + '?mode=ro&immutable=1', uri=True, timeout=10)
         db.execute('PRAGMA query_only=ON')
         tables = {
