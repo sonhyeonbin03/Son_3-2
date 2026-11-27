@@ -31,7 +31,7 @@
     "allow_role_branch_commits": true,
     "allow_role_pull_request_updates": true,
     "allow_base_direct_writes": false,
-    "allow_auto_merge": false,
+    "allow_auto_merge": true,
     "role_branches": [
       {
         "role": "팀원 1",
@@ -52,6 +52,8 @@
         "branch": "migration/team-3-stability",
         "scope": "호환성·예외 처리·안정성 코드"
       }
-    ]
+    ],
+    "approval_and_merge_actor": "sonhyeonbin03",
+    "approval_and_merge_automation": "vt-pr"
   }
 }
