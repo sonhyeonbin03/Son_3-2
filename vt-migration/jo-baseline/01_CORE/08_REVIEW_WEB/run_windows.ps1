@@ -19,5 +19,5 @@ Write-Host '[VTaC Review] Installing required web packages...' -ForegroundColor 
 & $py -m pip install -r (Join-Path $root 'requirements.txt')
 if ($LASTEXITCODE -ne 0) {throw 'Package installation failed. Check the terminal output.'}
 Write-Host '[VTaC Review] Starting local-only web at http://127.0.0.1:8501' -ForegroundColor Green
-& $py -m streamlit run (Join-Path $root 'app.py') --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false
+& $py -m streamlit run (Join-Path $root 'app\streamlit_app.py') --server.address 127.0.0.1 --server.port 8501 --browser.gatherUsageStats false
 if ($LASTEXITCODE -ne 0) {throw 'Streamlit terminated with an error.'}
