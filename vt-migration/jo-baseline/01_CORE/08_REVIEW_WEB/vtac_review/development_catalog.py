@@ -15,7 +15,11 @@ def read_rows(path, required):
         reader = csv.DictReader(f)
         if not set(required).issubset(reader.fieldnames or []):
             raise DataContractError(f'{path}: 필요한 열 {required}, 실제 열 {reader.fieldnames}')
-        rows = list(reader)
+        rows = []
+        for row in reader:
+            if any(row.get(column) is None for column in required):
+                raise DataContractError(f'{path}: {reader.line_num}행의 필수 열 값이 누락됐습니다.')
+            rows.append(row)
     if not rows:
         raise DataContractError(f'{path}: 데이터 행이 없습니다.')
     return rows

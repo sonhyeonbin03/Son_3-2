@@ -1,0 +1,7 @@
+# Use the existing VT Review Desk environment when available.
+numpy==2.3.5
+scipy==1.17.0
+pandas==2.2.3
+torch==2.10.0
+wfdb==4.3.1
+streamlit==1.67.0
