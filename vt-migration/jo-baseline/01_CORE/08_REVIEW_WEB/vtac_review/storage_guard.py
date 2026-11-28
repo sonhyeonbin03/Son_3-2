@@ -86,10 +86,13 @@ def _check_existing_database(path):
             if [row[1] for row in info if row[5]] != [primary_key]:
                 raise ReviewStorageError('기존 검토 DB의 기본키 구성이 현재 앱과 다릅니다.')
         if 'review_metadata' in tables:
-            columns = {row[1] for row in db.execute('PRAGMA table_info(review_metadata)')}
-            if columns != {'key', 'value'}:
-                raise ReviewStorageError('기존 검토 DB의 소유 정보를 읽을 수 없습니다.')
-            metadata = dict(db.execute('SELECT key,value FROM review_metadata'))
+            info = list(db.execute('PRAGMA table_info(review_metadata)'))
+            if {row[1] for row in info} != {'key', 'value'} or [row[1] for row in info if row[5]] != ['key']:
+                raise ReviewStorageError('기존 검토 DB의 소유 정보 또는 기본키 구성이 올바르지 않습니다.')
+            rows = list(db.execute('SELECT key,value FROM review_metadata'))
+            metadata = dict(rows)
+            if len(metadata) != len(rows):
+                raise ReviewStorageError('기존 검토 DB의 소유 정보에 중복 키가 있습니다.')
             if any(metadata.get(key) != value for key, value in owner_metadata().items()):
                 raise ReviewStorageError('다른 앱·코드 위치·버전이 소유한 검토 DB에는 연결하지 않습니다.')
         # Unmarked legacy databases are adopted only after the exact table,
