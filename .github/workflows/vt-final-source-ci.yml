@@ -1,0 +1,68 @@
+name: VT final source CI
+run-name: VT source 2005717 synthetic verification
+
+on:
+  push:
+    branches:
+      - ci/vt-final-2005717
+
+permissions:
+  contents: read
+
+env:
+  SOURCE_SHA: 20057170ef72f8ca8976a02e63529a1b6710566f
+  BASELINE_WEB: vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB
+
+jobs:
+  verify:
+    name: Compile source and run synthetic Python and replay tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Check out exact final source
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ env.SOURCE_SHA }}
+          persist-credentials: false
+          path: final-source
+      - name: Check out the existing replay test fixture
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: a4f94984b873e45885cf8b2753e96f275fd0e12d
+          persist-credentials: false
+          path: replay-fixture
+          sparse-checkout: /코드/VT_ReviewDesk/v1.3.0/app/tests/test_replay.mjs
+          sparse-checkout-cone-mode: false
+      - name: Set up Python
+        uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+      - name: Verify source identity and compile Python
+        working-directory: final-source
+        run: |
+          test "$(git rev-parse HEAD)" = "$SOURCE_SHA"
+          printf 'Verified source commit: %s\n' "$SOURCE_SHA" >> "$GITHUB_STEP_SUMMARY"
+          python -m compileall -q vt-migration
+      - name: Install dependencies for the synthetic Python tests
+        run: python -m pip install 'numpy>=1.24,<3' 'pandas>=2,<3' 'plotly>=5.20,<7'
+      - name: Run waveform, feedback, and temporal occlusion unit tests
+        working-directory: final-source/${{ env.BASELINE_WEB }}
+        env:
+          PYTHONPATH: tests
+        run: python -m unittest -v test_core.TestWaveform test_core.TestFeedback test_core.TestOptionalTemporal
+      - name: Run replay clock and renderer unit tests
+        run: |
+          test_fixture="replay-fixture/코드/VT_ReviewDesk/v1.3.0/app/tests/test_replay.mjs"
+          test_dir="final-source/$BASELINE_WEB/fixed_b0_review/app/tests"
+          install -D "$test_fixture" "$test_dir/test_replay.mjs"
+          node --test "$test_dir/test_replay.mjs"
+      - name: Record verification scope
+        run: |
+          {
+            echo 'Python syntax checks, 9 synthetic Python tests, and 6 JavaScript replay tests passed.'
+            echo 'This workflow uses public dependencies and synthetic test fixtures.'
+          } >> "$GITHUB_STEP_SUMMARY"
