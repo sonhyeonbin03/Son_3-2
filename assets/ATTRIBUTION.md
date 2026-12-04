@@ -34,6 +34,10 @@ VTaC 1.1의 공개 파형을 로컬 ReviewDesk 1.3.0에서 표시한 화면입�
 | test-summary.png | 2026-11-24 고정 B0 Test의 이미 공개한 요약 수치(docs/06)를 그림으로 옮김. 새 계산 없음 |
 | input-exclusion-example.png | val 경보 0060de_0560의 전체 입력과 ECG II 제외 조건 점수 비교 (한 사례의 입력 민감도) |
 
+## social-preview.png
+
+저장소 공유 미리보기 이미지(1280×640). 파형은 val 경보 0060de_0560 원본에 표시용 필터만 적용한 것입니다.
+
 ## banner.svg
 
 프로젝트에서 제작한 장식용 배너입니다. 그려진 심전도 모양은 실제 데이터가 아닌 도식입니다.
