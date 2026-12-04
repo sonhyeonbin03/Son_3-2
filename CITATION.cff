@@ -1,0 +1,56 @@
+cff-version: 1.2.0
+message: "If you refer to this project, please cite it as below. If you use the data, please also cite the VTaC paper."
+title: "VT Alarm ReviewDesk: post-hoc review of ICU ventricular tachycardia alarms with ECG·PPG and a fixed CNN"
+type: software
+authors:
+  - family-names: "손"
+    given-names: "현빈"
+    alias: "sonhyeonbin03"
+    affiliation: "Konyang University, Department of Medical IT Engineering"
+  - family-names: "홍"
+    given-names: "성우"
+    affiliation: "Konyang University, Department of Medical IT Engineering"
+  - family-names: "조"
+    given-names: "민수"
+    affiliation: "Konyang University, Department of Medical IT Engineering"
+repository-code: "https://github.com/sonhyeonbin03/Son_3-2"
+version: "1.3.0"
+date-released: "2026-11-23"
+license: CC-BY-SA-4.0
+keywords:
+  - ventricular tachycardia
+  - false alarm
+  - ECG
+  - PPG
+  - ICU
+  - deep learning
+  - PhysioNet
+  - VTaC
+references:
+  - type: conference-paper
+    title: "VTaC: A Benchmark Dataset of Ventricular Tachycardia Alarms from ICU Monitors"
+    authors:
+      - family-names: Lehman
+        given-names: Li-wei
+      - family-names: Moody
+        given-names: Benjamin
+      - family-names: Deep
+        given-names: Harsh
+      - family-names: Wu
+        given-names: Feng
+      - family-names: Saeed
+        given-names: Hasan
+      - family-names: McCullum
+        given-names: Lucas
+      - family-names: Perry
+        given-names: Diane
+      - family-names: Struja
+        given-names: Tristan
+      - family-names: Li
+        given-names: Qiao
+      - family-names: Clifford
+        given-names: Gari
+      - family-names: Mark
+        given-names: Roger
+    collection-title: "Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track)"
+    year: 2023

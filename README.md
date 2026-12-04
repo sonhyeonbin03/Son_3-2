@@ -1,10 +1,14 @@
 <div align="center">
 
+<img src="assets/banner.svg" alt="VT Alarm ReviewDesk" width="100%">
+
 # 🫀 VT 알람 ReviewDesk
 
 **경보를 다시 보고, 입력을 비교하고, 검토 근거를 남깁니다.**
 
 중환자실 심실빈맥(VT) 경보의 ECG·PPG 파형과 고정 AI 모델의 반응을 함께 살펴보는 **사후 검토 시제품**
+
+*A post-hoc review prototype that links ICU VT-alarm waveforms (ECG·PPG), a fixed CNN's input-dependent responses, and the reviewer's reasoning in one reproducible record.* → [English summary](README.en.md)
 
 ![Project](https://img.shields.io/badge/Project-의료IT%20설계-0969da?style=flat-square)
 ![App](https://img.shields.io/badge/Local%20App-1.3.0-1f6feb?style=flat-square)
@@ -13,60 +17,146 @@
 ![Python](https://img.shields.io/badge/Python-3776AB?style=flat-square&logo=python&logoColor=white)
 ![PyTorch](https://img.shields.io/badge/PyTorch-EE4C2C?style=flat-square&logo=pytorch&logoColor=white)
 ![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat-square&logo=streamlit&logoColor=white)
+![SQLite](https://img.shields.io/badge/SQLite-003B57?style=flat-square&logo=sqlite&logoColor=white)
 
-[프로젝트 개요](docs/01_프로젝트_개요.md) · [데이터](docs/02_데이터와_전처리.md) · [구조](docs/03_시스템_구조.md) · [모델](docs/04_모델과_운영정책.md) · [실행·화면](docs/05_실행과_검토화면.md) · [평가](docs/06_평가와_한계.md) · [개발 과정](docs/07_개발_과정.md) · [팀·협업](docs/08_팀과_협업.md)
+![Integrity](https://img.shields.io/badge/파형%20무결성-10%2C074%20파일%20SHA256-2ea043?style=flat-square)
+![Deploy](https://img.shields.io/badge/배포%20검사-65%20통과-2ea043?style=flat-square)
+![Parity](https://img.shields.io/badge/val%20판정%20일치-495%2F495-2ea043?style=flat-square)
+![License](https://img.shields.io/badge/문서·그림-CC%20BY--SA%204.0-lightgrey?style=flat-square)
 
-<img src="assets/screenshots/ui-time-influence.png" alt="ReviewDesk 시간 구간 영향 화면" width="820">
+[**왜 필요한가**](#1-왜-필요한가) · [**무엇이 다른가**](#2-무엇이-다른가) · [**기능**](#3-주요-기능) · [**결과**](#7-결과) · [**검증**](#8-검증과-재현성) · [**개발 이야기**](#9-개발-이야기) · [**팀**](#10-팀과-협업) · [**FAQ**](#11-faq와-용어)
 
-<sub>검증 경보 0060de_0560, 입력 조합 V+PPG(II 제외)에서 시간 구간별 점수 영향을 표시한 화면. 한 사례의 모델 반응이며 성능 지표가 아닙니다.</sub>
+<img src="assets/screenshots/waveform-replay-0060de_0560.gif" alt="경보 직전 10초 ECG II·ECG V·PPG 파형 애니메이션" width="800">
+
+<sub>검증(val) 경보 <code>0060de_0560</code>의 모델 입력 구간(경보 기준 −10~0초). VTaC 1.1 원본에 표시용 대역통과 필터만 적용해 그린 애니메이션이며, 앱 화면 녹화나 모델 출력이 아닙니다. −6~−4초 부근에 넓은 QRS 연속 박동이 보입니다.</sub>
 
 </div>
 
 ---
 
-## 목차
+## 0. 30초 요약
 
-1. [한눈에 보기](#1-한눈에-보기)
-2. [문제·목표·범위](#2-문제목표범위)
-3. [사용 흐름과 주요 기능](#3-사용-흐름과-주요-기능)
-4. [시스템 구조](#4-시스템-구조)
-5. [데이터와 전처리](#5-데이터와-전처리)
-6. [모델과 운영 정책](#6-모델과-운영-정책)
-7. [검증 결과와 한계](#7-검증-결과와-한계)
-8. [저장소 안내와 실행](#8-저장소-안내와-실행)
-9. [개발 과정](#9-개발-과정)
-10. [팀과 협업](#10-팀과-협업)
-11. [참고 자료와 출처](#11-참고-자료와-출처)
+<table>
+<tr>
+<td width="33%" valign="top">
 
----
+### 🔍 무엇을
+저장된 VT 경보 한 건의 **경보 직전 10초 ECG II·ECG V·PPG**를 보여 주고, 고정 CNN(B0)의 점수와 판단 보류 사유를 함께 표시합니다.
 
-## 1. 한눈에 보기
+</td>
+<td width="33%" valign="top">
+
+### ⚙️ 어떻게
+입력 채널을 빼거나(8개 조합) **시간 구간을 기준값으로 바꿨을 때** 같은 모델의 점수가 어떻게 달라지는지 비교하고, 기록 파형을 재생합니다.
+
+</td>
+<td width="33%" valign="top">
+
+### 🗂️ 남기는 것
+검토자의 판단·근거를 **당시 입력 조합·모델·설정 해시**와 함께 SQLite에 저장하고 JSON으로 내보냅니다. 나중에 같은 조건으로 다시 엽니다.
+
+</td>
+</tr>
+</table>
 
 | | |
 |---|---|
-| **무엇을** | 저장된 VT 경보 한 건의 직전 10초 ECG II·ECG V·PPG 파형을 보여 주고, 고정된 CNN(B0)의 점수와 판단 보류 사유를 함께 표시합니다. |
-| **어떻게** | 입력 채널을 빼거나 일부 시간 구간을 기준값으로 바꿨을 때 같은 모델의 점수가 어떻게 달라지는지 비교하고, 기록 파형을 재생합니다. |
-| **남기는 것** | 검토자의 의견을 당시 입력 조합·모델·설정 해시와 함께 SQLite에 저장하고 JSON으로 내보냅니다. |
 | **현재 버전** | 로컬 앱 1.3.0 · 모델 학습 코드 1.2.0의 B0 단일 모델(seed 2027) · 데이터 VTaC 1.1 |
+| **소속** | 건양대학교 의료IT공학과 · 3학년 2학기 설계 팀 프로젝트 (손현빈 · 홍성우 · 조민수) |
+| **핵심 수치** | 주석 경보 5,037건 · 모델 5,978 파라미터 · 고정 Test AUROC 0.9289 / 민감도 78.83% ([조건](#7-결과)) |
 
-> ⚠️ 설계 과목을 위한 사후 검토 시제품입니다. 모델 점수는 보정된 임상 확률이 아니며, 구간 영향은 고정 모델의 입력 대체 반응입니다. 진단·치료 판단이나 실시간 경보 제어에 사용하지 않습니다.
+> [!WARNING]
+> 설계 과목을 위한 **사후 검토 시제품**입니다. 모델 점수는 보정된 임상 확률이 아니며, 구간 영향은 고정 모델의 입력 대체 반응입니다. 고정 Test에서 **실제 VT 137건 중 29건을 오경보 의심으로 분류**했습니다. 진단·치료 판단이나 실시간 경보 제어, 자동 경보 해제에 사용하지 않습니다.
 
-## 2. 문제·목표·범위
+---
 
-중환자실 모니터의 VT 경보에는 잡음·전극 문제로 생긴 오경보가 섞여 있어, 검토자는 짧은 파형과 여러 신호를 다시 확인해야 합니다. 이때 AI 점수 하나만 보여 주면 **왜 그런 점수가 나왔는지, 어떤 신호에 기대고 있는지** 알기 어렵습니다.
+## 목차
 
-**목표**는 경보 파형, 모델 반응, 사람의 검토 근거를 한 화면과 하나의 이력으로 연결하는 것입니다.
+0. [30초 요약](#0-30초-요약)
+1. [왜 필요한가](#1-왜-필요한가)
+2. [무엇이 다른가](#2-무엇이-다른가)
+3. [주요 기능](#3-주요-기능)
+4. [시스템 구조](#4-시스템-구조)
+5. [데이터와 전처리](#5-데이터와-전처리)
+6. [모델과 운영 정책](#6-모델과-운영-정책)
+7. [결과](#7-결과)
+8. [검증과 재현성](#8-검증과-재현성)
+9. [개발 이야기](#9-개발-이야기)
+10. [팀과 협업](#10-팀과-협업)
+11. [FAQ와 용어](#11-faq와-용어)
+12. [저장소 안내와 실행](#12-저장소-안내와-실행)
+13. [인용·라이선스·출처](#13-인용라이선스출처)
 
-| 범위 안 | 범위 밖 |
+---
+
+## 1. 왜 필요한가
+
+### 경보가 너무 많고, 대부분은 거짓이다
+
+| 근거 | 내용 |
 |---|---|
-| 저장된 경보의 사후 검토 | 실시간 경보 제어·자동 해제 |
-| 입력 조합·시간 구간에 따른 점수 변화 비교 | 의학적 원인 부위 확정 |
-| 의견·조건 이력 저장과 재열람 | 의견을 이용한 자동 재학습 |
-| train/val 기반 개발과 고정 모델 연결 | 임상 효용·환자 독립 외부 검증 |
+| UCSF 5개 ICU 관찰 연구 ([Drew et al., 2014](https://doi.org/10.1371/journal.pone.0110274)) | 성인 461명, 31일 동안 생체 모니터 경보 **2,558,760건**. 주석한 부정맥 경보 12,671건 중 **88.8%가 거짓 경보** |
+| PhysioNet/CinC Challenge 2015 ([Clifford et al., 2015](https://physionet.org/content/challenge-2015/1.0.0/)) | 국제 공개 챌린지 주제가 "ICU 거짓 부정맥 경보 줄이기". VT를 포함한 5종 부정맥 경보를 대상으로 함 |
+| VTaC 데이터셋 ([Lehman et al., NeurIPS 2023](https://proceedings.neurips.cc/paper_files/paper/2023/hash/7a53bf4e02022aad32a4019d41b3b476-Abstract.html)) | 침상 모니터가 울린 VT 경보 5,000건 이상을 전문가가 참/거짓으로 판독해 공개한 벤치마크 |
+
+거짓 경보가 반복되면 의료진의 **경보 피로(alarm fatigue)** 로 이어지고, 진짜 경보에 대한 반응이 늦어질 수 있습니다.
+
+### AI 점수 하나로는 부족하다
+
+경보를 다시 검토할 때 AI가 "0.89"라는 점수만 보여 주면 검토자는 이런 질문에 답할 수 없습니다.
+
+- 이 점수는 **어느 신호**(ECG II, ECG V, PPG)에 기대고 있는가?
+- 신호 **일부 구간**에 잡음이 있으면 점수가 얼마나 흔들리는가?
+- 나는 **무엇을 근거로** 판단했고, 그때 모델과 입력은 어떤 상태였는가?
+
+<details>
+<summary><b>💡 VT·ECG·PPG가 처음이라면 (펼치기)</b></summary>
+
+| 용어 | 쉬운 설명 |
+|---|---|
+| **VT (심실빈맥)** | 심장 아래쪽(심실)이 비정상적으로 빠르게 뛰는 위험한 부정맥. ECG에서 넓고 빠른 QRS 파형이 연속으로 나타남 |
+| **ECG II, ECG V** | 심장의 전기 활동을 서로 다른 방향에서 본 두 유도(lead) |
+| **PPG** | 손끝 등에서 빛으로 잰 말초 맥파. 실제로 피가 뿜어져 나가는지 간접적으로 보여 줌 |
+| **거짓 경보** | 전극이 떨어지거나 환자가 움직여 생긴 잡음을 모니터가 VT로 착각한 경보 |
+
+ECG가 VT처럼 보여도 PPG 맥파가 규칙적으로 유지되면 잡음일 가능성을 의심해 볼 수 있습니다. 그래서 **여러 신호를 함께 보는 것**이 검토에 중요합니다.
+
+</details>
+
+**목표:** 경보 파형 · 모델 반응 · 사람의 검토 근거를 **한 화면과 하나의 이력**으로 연결합니다.
 
 자세히: [docs/01 프로젝트 개요](docs/01_프로젝트_개요.md)
 
-## 3. 사용 흐름과 주요 기능
+---
+
+## 2. 무엇이 다른가
+
+경보 파형 조회, 다중 신호 분석, 검토 기록은 **이미 상용 제품과 연구 도구에 있습니다.** 그래서 우리는 그 기능 자체를 새롭다고 주장하지 않습니다.
+
+| 대상 | 중심 기능 | 우리 프로젝트의 초점 |
+|---|---|---|
+| **PhysioTag** (가장 가까운 공개 도구) | VT 경보 직전 10초 다중 파형을 보고 참·거짓·불확실을 협업 주석 | 같은 흐름 위에 **고정 CNN의 입력 제외 전후 반응**과 재실행 조건을 연결 |
+| **VTaC 원 논문 공식 코드** | 데이터·여러 학습 방법의 실험 코드 | 실험 산출물을 **실제 경보 검토·이력 흐름**에 연결 |
+| 상용 중앙감시 (Philips PIC iX, GE Carescape, Mindray BeneVision, MEDIANA, Bionet) | 실시간 감시, 경보 파형 저장·출력, 다중 파라미터 경보 알고리즘 | 실시간 감시가 아니라 **공개 데이터의 재현 가능한 사후 검토 연구 도구** |
+
+**우리가 잇는 흐름**
+
+```mermaid
+flowchart LR
+    A["원본 입력<br/>3채널 10초"] --> B["기술적 상태<br/>결손·평탄·가용성"]
+    B --> C["고정 모델 점수<br/>B0 · 해시 고정"]
+    C --> D["입력 제외·구간 대체<br/>시 점수 변화"]
+    D --> E["검토자 의견<br/>판단·근거"]
+    E --> F["당시 조건 재열람<br/>JSON 내보내기"]
+```
+
+> 이 결합의 사용성·연구 효용은 아직 사람 대상 평가로 입증하지 않았습니다. "세계 최초", "기존 제품보다 정확" 같은 표현을 쓰지 않습니다.
+
+자세히: [docs/10 선행 연구와 차별성](docs/10_선행연구와_차별성.md)
+
+---
+
+## 3. 주요 기능
 
 ```mermaid
 flowchart LR
@@ -89,35 +179,66 @@ flowchart LR
 | **기록 파형 재생** | 하나의 시간 시계로 세 채널 재생, 0.25~4배속, 1·2·5초 확대, 키보드 조작 |
 | **검토 이력** | 검토 상태·판단·근거 노트와 당시 조합·영향 지도·모델/입력 해시 저장, 과거 결과 재열람 |
 
-예: 검증 경보 `0060de_0560`은 전체 입력 점수 0.8887(VT 경보 지지)이지만 ECG II를 뺀 V+PPG에서는 0.5809(오경보 의심)로 바뀝니다. 모델이 어느 입력에 기대고 있는지 검토자가 직접 볼 수 있습니다.
+### ① 시간 구간 영향
 
-| 입력 조합 비교 | 기록 재생 (정지 전체 보기) |
+<img src="assets/screenshots/ui-time-influence.png" alt="ReviewDesk 시간 구간 영향 화면" width="820">
+
+<sub>검증 경보 0060de_0560, 입력 조합 V+PPG(II 제외). 주황은 원래 구간이 VT 점수를 높이는 방향, 파랑은 낮추는 방향입니다. 한 사례의 모델 반응이며 의학적 원인 부위가 아닙니다.</sub>
+
+### ② 입력 조합 비교 — "모델이 어느 신호에 기대고 있나?"
+
+<img src="assets/diagrams/input-exclusion-example.png" alt="입력 제외에 따른 모델 결과 변화" width="720">
+
+같은 경보에서 전체 입력 점수는 **0.8887 (VT 경보 지지)** 이지만, ECG II를 빼면 **0.5809 (오경보 의심)** 으로 임계값(0.6511)을 넘나듭니다. 검토자는 이 판단이 ECG II에 크게 기대고 있다는 것을 직접 볼 수 있습니다.
+
+| 입력 조합 비교 (8개 조합 전체) | 기록 재생 (정지 전체 보기) |
 |---|---|
 | <img src="assets/screenshots/ui-input-combinations.png" alt="입력 조합 비교 화면" width="400"> | <img src="assets/screenshots/ui-replay.png" alt="기록 재생 화면" width="400"> |
 
+<details>
+<summary><b>⌨️ 기록 재생 조작법 (펼치기)</b></summary>
+
+| 조작 | 동작 |
+|---|---|
+| Space | 재생 / 일시정지 |
+| ← → | 시간 이동 |
+| Shift + ← → | 큰 폭 이동 |
+| Home / End | 처음 / 끝 |
+| 배속 | 0.25 · 0.5 · 1 · 2 · 4배 |
+| 확대 | 1 · 2 · 5초 창 |
+
+오른쪽 AI 결과는 전체 10초의 고정 분석이며, 커서 시점의 실시간 판단이 아닙니다. 양방향 필터를 쓰기 때문에 재생은 "사전 분석한 기록의 재생"입니다.
+
+</details>
+
 자세히: [docs/05 실행과 검토 화면](docs/05_실행과_검토화면.md)
+
+---
 
 ## 4. 시스템 구조
 
 <img src="assets/diagrams/system-architecture.png" alt="시스템 아키텍처" width="820">
 
-| 구성 | 역할 |
-|---|---|
-| 고정 전처리 | 경보 직전 10초 추출, 필터·정규화, 채널 가용성 마스크 |
-| 고정 B0 CNN | 명시적 `model_binding.json`으로 가중치·전처리 해시를 검사한 뒤 점수 계산 (최신 실행 자동 선택 없음) |
-| ReviewService | 입력 조합 비교, 시간 구간 대체, 재현 정보 생성 |
-| 화면 | Streamlit + Plotly(파형·행렬·점수), 로컬 JavaScript Canvas(재생, 외부 CDN 없음) |
-| 저장 | 버전 전용 SQLite, 추가 방식의 계산·의견 이력, JSON 내보내기 |
+| 구성 | 기술 | 역할 |
+|---|---|---|
+| 데이터 읽기 | Python · WFDB | VTaC 1.1 원본·공식 라벨·분할 연결 |
+| 고정 전처리 | NumPy · SciPy | 경보 직전 10초 추출, 필터·정규화, 채널 가용성 마스크 |
+| 고정 B0 CNN | PyTorch | 명시적 `model_binding.json`으로 가중치·전처리 해시를 검사한 뒤 점수 계산 (최신 실행 자동 선택 없음) |
+| ReviewService | Python | 입력 조합 비교, 시간 구간 대체, 재현 정보 생성 |
+| 화면 | Streamlit · Plotly · JavaScript Canvas | 파형·행렬·점수, 로컬 재생(외부 CDN 없음) |
+| 저장 | SQLite · JSON | 버전 전용 DB, 추가 방식의 계산·의견 이력, JSON 내보내기 |
 
 자세히: [docs/03 시스템 구조](docs/03_시스템_구조.md)
+
+---
 
 ## 5. 데이터와 전처리
 
 | 항목 | 내용 |
 |---|---|
 | 데이터셋 | [VTaC 1.1](https://physionet.org/content/vtac/1.1/) (PhysioNet, CC BY-SA 4.0) |
-| 규모 | 주석된 경보 5,037건 · 기록(record) 2,260개 |
-| 공식 분할 | 경보 수 train 4,060 / val 495 / test 482 (분할 단위는 record) |
+| 규모 | 주석된 경보 5,037건 · 기록(record) 2,260개 · 주석 파형 파일 10,074개 |
+| 공식 분할 | 경보 수 train 4,060 / val 495 / test 482 (분할 단위는 record, 분할 간 record 중복 0) |
 | 입력 | 경보 직전 `[290, 300)`초 = 경보 기준 −10~0초, 250 Hz, 채널당 2,500샘플, `[3, 2500]` |
 | ECG II·V | mV 단위 통일, 0.5–40 Hz 필터, train 평균·표준편차 표준화 |
 | PPG | 0.5–8 Hz 필터, 구간별 중앙값·MAD 정규화 (MAD 부족 시 표준편차) |
@@ -128,6 +249,8 @@ flowchart LR
 
 record 수는 환자 수가 아니며, 공식 분할을 환자 독립 검증으로 부르지 않습니다. 자세히: [docs/02 데이터와 전처리](docs/02_데이터와_전처리.md)
 
+---
+
 ## 6. 모델과 운영 정책
 
 <img src="assets/diagrams/model-architecture.png" alt="모델 구조" width="720">
@@ -137,48 +260,128 @@ record 수는 환자 수가 아니며, 공식 분할을 환자 독립 검증으�
 - **학습 설정**: 3개 seed, 최대 20 epoch, patience 5, batch 64, AdamW(lr 0.001, weight decay 0.0001), 가중 BCE, val AP로 epoch 선택. head dropout 0.25와 입력 채널 제외 증강 0.15는 서로 다른 설정입니다.
 - **품질 입력**: B0는 품질 값 q=1 상수를 사용합니다. 학습된 신호 품질 지표가 아닙니다.
 
+<img src="assets/diagrams/training-curve-seed2027.png" alt="seed 2027 학습 곡선" width="720">
+
+<sub>seed 2027 학습 기록: train 손실, val 손실·AUROC·AP. val AP가 가장 높은 epoch 18을 저장했습니다.</sub>
+
+<details>
+<summary><b>📇 모델 카드 요약 (펼치기)</b></summary>
+
+| 항목 | 내용 |
+|---|---|
+| 용도 | 공개 VTaC 경보의 **사후 검토 연구·교육** |
+| 용도 밖 | 실시간 경보 제어, 자동 경보 해제, 진단·치료 결정, 다른 병원·장비 데이터에 그대로 적용 |
+| 학습 데이터 | VTaC 1.1 train (ECG 조건을 충족한 4,010건) |
+| 선택 기준 | val AP (epoch·seed), val F1 (임계값) |
+| 평가 | 2026-11-24 고정 Test 1회 (아래 결과) |
+| 알려진 한계 | 실제 VT 29건을 오경보 의심으로 분류, 품질 인식 미학습(q=1), 환자 독립·외부 검증 없음 |
+| 윤리·주의 | 점수는 보정된 확률이 아님. 공식 라벨·AI 결과·사람 의견을 서로 덮어쓰지 않고 분리 저장 |
+
+전체: [docs/09 모델 카드](docs/09_모델카드.md)
+
+</details>
+
 자세히: [docs/04 모델과 운영 정책](docs/04_모델과_운영정책.md)
 
-## 7. 검증 결과와 한계
+---
 
-| 평가 | 모델·정책 | 대상 | 결과 |
-|---|---|---|---|
-| 앱 동작 (2026-11-23) | B0 seed 2027 · 고정 임계값 | val 495건 | 492건 점수, 3건 ECG 부재 보류, 1.2.0과 판정 전부 일치 |
-| 고정 Test 평가 (2026-11-24) | B0 seed 2027 · val-F1 임계값 | test 482건 (점수 479 · 보류 3) | AUROC 0.9289 · AP 0.8388 · 민감도 78.83% · 특이도 89.77% · FN 29 |
+## 7. 결과
 
-- Test 값은 val로 모델·임계값을 고정한 뒤 계산한 2026-11-24의 **역사적 결과**입니다. 이후 12-03 ModelLab에서 같은 Test를 재평가한 이력이 있어, 이 Test 집합은 미열람 최종 평가로 취급하지 않습니다.
-- **실제 VT 29건(21%)을 오경보 의심으로 분류**했습니다. 이 점수를 자동 경보 해제 근거로 쓸 수 없습니다.
-- ModelLab 2.x의 후보 실험은 현재 앱과 분리되어 있으며, 새 FN이 생긴 후보는 채택을 보류했습니다.
+### 고정 B0 Test 평가 (2026-11-24, 1회)
+
+val로 고른 seed 2027 · epoch 18 · 임계값 0.6511을 고정한 뒤 Test를 한 번 평가했습니다. Test 결과를 보고 seed나 임계값을 바꾸지 않았습니다.
+
+<div align="center">
+
+| AUROC | AP | 민감도 | 특이도 | 정밀도 | F1 |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| **0.9289** | **0.8388** | **78.83%** | **89.77%** | **75.52%** | **0.7714** |
+
+</div>
+
+| 공식 라벨 ＼ 모델 판정 | VT 경보 지지 | 오경보 의심 | 판단 보류 |
+|---|---:|---:|---:|
+| **실제 VT** (137) | ✅ 108 | ⚠️ **29** | 0 |
+| **거짓 경보** (345) | 35 | ✅ 307 | 3 |
+
+- 공식 Test 482건 중 479건에 점수를 냈고, ECG가 없는 3건은 판단을 보류했습니다(모두 실제 거짓 경보). 이진 지표는 점수가 나온 479건 기준입니다.
+- **실제 VT 29건(약 21%)을 오경보 의심으로 분류**했습니다. 이 점수를 자동 경보 해제 근거로 쓸 수 없습니다.
+- 이 값은 2026-11-24의 **역사적 결과**입니다. 이후 12-03 ModelLab에서 같은 Test를 재평가한 이력이 있어, 이 Test 집합은 미열람 최종 평가로 취급하지 않습니다.
+
+<!-- Test ROC/PR 곡선과 판정 분포 그림 자리.
+     D-003에 따라 사용자 명시 승인 후에만 추가합니다. 새 Test 계산이나 그림 생성은 하지 않습니다. -->
+
+### 앱 동작 검증 (val)
+
+| 항목 | 결과 |
+|---|---|
+| val 공식 495건 | 492건 점수, 3건 ECG 부재 보류 |
+| 1.2.0과 비교 | 판정 **전부 일치** |
+| 회귀 검사 | 저장 보호 12 · UI 10 · 선택 이벤트 5, 총 27개 통과 |
+| 배포 검사 | ZIP 독립 검사 65개 통과 |
+
+### 후보 모델 실험 (ModelLab 2.x, 2026-12)
+
+현재 앱과 분리된 공간에서 train/val만으로 후보 설정을 비교했습니다. 3-seed에서 보인 우세가 7-seed 평균에서는 유지되지 않았고(val AP E1 0.91396, E3 0.91274), 기존 B0가 맞힌 실제 VT를 새로 놓치는 사례가 있어 **채택을 보류**했습니다. "새로 놓치는 VT가 하나라도 있으면 채택하지 않는다"는 규칙을 먼저 정해 두고 따랐습니다.
 
 자세히: [docs/06 평가와 한계](docs/06_평가와_한계.md)
 
-## 8. 저장소 안내와 실행
+---
 
-| 공간 | 내용 |
-|---|---|
-| [`main`](https://github.com/sonhyeonbin03/Son_3-2) | 이 소개 문서, `docs/` 상세 문서 8개, `assets/` 그림·화면 |
-| [`코드-수정-공간`](https://github.com/sonhyeonbin03/Son_3-2/tree/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84) | 팀 통합 코드와 고정 B0 검토 화면 ([실행 안내](https://github.com/sonhyeonbin03/Son_3-2/blob/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84/vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/README.md)) |
-| [`reference/vt-reviewdesk-v1.3.0-20261124`](https://github.com/sonhyeonbin03/Son_3-2/blob/a4f94984b873e45885cf8b2753e96f275fd0e12d/VT_REVIEWDESK_README.md) | 2026-11-24 기준 1.3.0 소스 사본 (현재 로컬 배포물과 구분) |
+## 8. 검증과 재현성
 
+"동작한다"고 말하기 전에 무엇을 확인했는지 기록합니다.
+
+| 검증 | 내용 | 결과 |
+|---|---|---|
+| 원본 무결성 | 주석 파형 `.hea`·`.dat` 10,074개 SHA256, 경보 5,037개 구조 | 전량 일치 |
+| 분할 누수 | 공식 train/val/test 사이 record 중복 | 0건 |
+| 모델 고정 | 가중치 SHA256 `8c02f2f2…f96e6d3`, 전처리 해시 `fc91aa3e…da40b6a` | 불일치 시 실행 거부 |
+| 앱 회귀 | 1.3.0 vs 1.2.0, val 495건 판정 | 전부 일치 |
+| UI·저장 | 저장 보호·UI·선택 이벤트 자동 검사 | 27개 통과 |
+| 배포 | 배포 ZIP 독립 검사 | 65개 통과 |
+| 브라우저 | 데스크톱·모바일에서 조합 선택, 조건 복원, 재생 조작 | 확인 |
+
+**재현을 위한 설계**
+
+- 계산 기록마다 선택 조합, 전 조합 결과, 영향 지도, 가림 설정, 모델·전처리·원본 파일·입력 배열 해시, 화면 코드 해시를 함께 저장합니다.
+- 최신 학습 결과를 자동으로 고르지 않고, `model_binding.json`에 적힌 모델만 엽니다.
+- 기존 버전·가중치·검토 DB·보고서는 덮어쓰지 않고 새 버전 폴더로 이어 갑니다.
+- Test는 학습·선택에 쓰지 않으며, Test 예측·파형 열람과 새 계산은 사용자 승인이 필요합니다.
+
+---
+
+## 9. 개발 이야기
+
+### 타임라인
+
+```mermaid
+timeline
+    title VT 알람 ReviewDesk 개발 과정
+    11월 (1.2.0 이전) : 1.0.0 라벨·공식 분할 연결 : 1.1.0 초기 통합 초안
+    11-17 : 1.2.0 독립 구현 기준판 : 파형 10,074개 검사 : B0 3-seed 학습
+    11-18~19 : 사용자 피드백 4건 평가 : 구현 순서 결정
+    11-23 : 1.3.0 시간 영향·조합 비교·재생 : 배포 검사 65개
+    11-24 : 고정 B0 Test 1회 평가 : 세 연구 비교
+    11-25~28 : 팀 코드 통합 PR #6~#11
+    12월 : ModelLab 2.x 후보 실험 : 채택 보류 : 발표 판넬
 ```
-Son_3-2 (main)
-├── README.md            ← 지금 읽는 문서
-├── docs/                ← 주제별 상세 설명 8개
-└── assets/
-    ├── diagrams/        ← 시스템·전처리·모델 구조, 학습 곡선
-    └── screenshots/     ← 검토 화면 3장
-```
 
-실행하려면 별도로 준비한 **VTaC 1.1 원본과 승인된 고정 B0 모델 세트**가 필요합니다. 코드만 내려받아 바로 추론까지 되는 형태는 아닙니다. 작업 브랜치의 실행기는 반드시 `-Mode FixedB0`로 엽니다 (인자 없는 기본 모드는 과거 화면).
+### 피드백 4건이 기능이 되기까지
 
-```powershell
-Set-Location 'vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB'
-.\run_windows.ps1 -Mode FixedB0 -WorkspaceRoot '<작업공간>' -DataRoot '<VTaC 1.1 경로>' -Python '<python.exe>'
-```
+1.2.0 시연 뒤 받은 피드백을 그대로 만들지 않고, 각각의 **가치와 오해 위험**을 먼저 평가했습니다.
 
-자세히: [docs/05 실행과 검토 화면](docs/05_실행과_검토화면.md)
+| 피드백 | 평가에서 짚은 위험 | 결과 |
+|---|---|---|
+| ① 시간 구간별 영향 시각화 | 색을 의학적 원인 부위로 오해할 수 있음 | 고정 모델의 **구간 대체 실험**(Δscore)으로 구현하고, "원인 부위가 아님"을 화면에 명시 |
+| ② 모든 유효 신호 조합 비교 | 같은 모델의 6개 결과를 독립 투표·신뢰도로 오해할 수 있음 | 포함 행렬 + 점수 막대 + 임계값 선으로 **입력 민감도**로만 표시 |
+| ③ 사전 기록을 모니터처럼 재생 | 재생 화면을 실시간 판단으로 오해할 수 있음 | 하나의 시간 시계로 세 채널 재생, AI 결과는 **전체 10초 분석**임을 분리 표시 |
+| ④ 의료진 의견을 학습에 연결 | 의견 수가 늘면 성능이 자동으로 좋아진다는 착각, 분할 누수 | 1.3.0 범위에서 제외. **저장·라벨 확정·학습·모델 선택을 분리**한다는 설계 원칙만 정하고 후속 과제로 남김 |
 
-## 9. 개발 과정
+자세히: [docs/11 피드백과 반영](docs/11_피드백과_반영.md) · [docs/07 개발 과정](docs/07_개발_과정.md)
+
+<details>
+<summary><b>📦 버전별 상세 (펼치기)</b></summary>
 
 | 버전 | 시기 | 내용 |
 |---|---|---|
@@ -190,26 +393,185 @@ Set-Location 'vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB'
 | 팀 통합 | 2026-11-25~28 | 팀원 기준 코드에서 고정 B0 검토 화면으로 단계적 전환 (PR #6~#11) |
 | ModelLab 2.x | 2026-12 | 앱과 분리된 후보 모델 실험. 3-seed 우세가 7-seed에서 유지되지 않았고 새 FN이 있어 채택 보류 |
 
-자세히: [docs/07 개발 과정](docs/07_개발_과정.md)
+전체 변경 기록: [CHANGELOG.md](CHANGELOG.md)
+
+</details>
+
+---
 
 ## 10. 팀과 협업
 
 **건양대학교 의료IT공학과 · 3학년 2학기 설계 팀 프로젝트**
-참여 학생: 손현빈 · 홍성우 · 조민수
 
-- 기존 버전·가중치·검토 기록은 덮어쓰지 않고 새 버전 폴더로 개발합니다.
-- 사람 팀원과 두 AI 팀(Claude·GPT)이 아이디어와 근거를 서로 평가합니다. GPT가 코드 작성, Claude가 최종 검토·승인을 맡고, 범위·공개 여부 같은 큰 결정은 사용자(손현빈)가 내립니다.
+<table>
+<tr>
+<td align="center" width="33%"><a href="https://github.com/sonhyeonbin03"><img src="https://github.com/sonhyeonbin03.png?size=120" width="96" alt="손현빈"/><br/><b>손현빈</b></a><br/><sub>@sonhyeonbin03</sub></td>
+<td align="center" width="33%"><a href="https://github.com/ghdtjddn0304-sketch"><img src="https://github.com/ghdtjddn0304-sketch.png?size=120" width="96" alt="홍성우"/><br/><b>홍성우</b></a><br/><sub>@ghdtjddn0304-sketch</sub></td>
+<td align="center" width="33%"><a href="https://github.com/minsiiiu"><img src="https://github.com/minsiiiu.png?size=120" width="96" alt="조민수"/><br/><b>조민수</b></a><br/><sub>@minsiiiu</sub></td>
+</tr>
+<tr>
+<td valign="top"><b>코드 통합</b>: 메타데이터, 고정 B0 연결, 최종 통합 (<a href="https://github.com/sonhyeonbin03/Son_3-2/pull/9">#9</a>, <a href="https://github.com/sonhyeonbin03/Son_3-2/pull/11">#11</a>)<br/><b>연구</b>: 작은 B0 모델의 입력 조합·시간 반응을 검토 화면과 이력으로 연결</td>
+<td valign="top"><b>코드 통합</b>: 기존 화면과 새 화면의 실행 경로 분리 (<a href="https://github.com/sonhyeonbin03/Son_3-2/pull/8">#8</a>, <a href="https://github.com/sonhyeonbin03/Son_3-2/pull/10">#10</a>)<br/><b>연구</b>: 같은 조건에서 품질 입력(q)만 달리한 B0/B1 통제 실험, 보류 정책의 추가 가치</td>
+<td valign="top"><b>코드 통합</b>: 팀 기준 연구 코드 제공(<a href="https://github.com/sonhyeonbin03/Son_3-2/pull/6">#6</a>의 출발점), 검토 DB 오류 경계·보호 (<a href="https://github.com/sonhyeonbin03/Son_3-2/pull/7">#7</a>)<br/><b>연구</b>: 채널 제거·경계 근접도로 기존 FN을 추가 검토 후보로 표시하는 정책</td>
+</tr>
+</table>
+
+같은 VTaC 데이터를 쓰지만 세 사람은 **서로 다른 연구 질문**을 다뤘고, 2026-11-24에 세 연구를 비교 분석했습니다. 서로 다른 모델·평가 단위라 하나의 순위로 줄 세우지 않습니다.
+
+**설계 산출물**: 소프트웨어 설계 과목 산출물 14종(개발 계획서 · 요구사항 분석·심사서 · 위험·품질·형상관리 계획서 · 기본·상세 설계서 · 소스코드 문서 관리서 · 단위·통합 시험 계획·결과서 · 개발 완료 보고서)을 하나의 통합본(VT-INT-001)으로 관리합니다.
+
+### 사람 3명 + AI 2팀이 일하는 방식
+
+```mermaid
+flowchart LR
+    U["사용자·팀원<br/>범위·공개 여부 결정"] --> G["GPT 팀<br/>코드 작성·실험 실행"]
+    U --> C["Claude 팀<br/>최종 검토·승인·확장 설계"]
+    G -- "인수인계 문서" --> C
+    C -- "검토 의견·승인" --> G
+    C --> R["결정 기록<br/>작업 보드"]
+    G --> R
+```
+
+- 핵심 과제는 두 AI 팀이 **각자 첫 안을 먼저 쓰고**, 서로의 안을 수용·부분 수용·반론으로 평가해 합칩니다.
+- 범위·운영 정책·공개 여부 같은 큰 결정은 사용자(손현빈)가 내리고 **결정 기록**으로 남깁니다.
 - 모델 개선 코드는 기준 모델 대비 train/val 개선이 측정·기록되고 교차 검토를 통과한 뒤에만 GitHub에 올립니다.
+- 기존 버전·가중치·검토 기록은 덮어쓰지 않고 새 버전 폴더로 개발합니다.
 
 자세히: [docs/08 팀과 협업](docs/08_팀과_협업.md)
 
-## 11. 참고 자료와 출처
+---
 
-- VTaC 1.1 데이터셋: https://physionet.org/content/vtac/1.1/ · DOI [10.13026/jg2e-tf67](https://doi.org/10.13026/jg2e-tf67) · [라이선스 CC BY-SA 4.0](https://physionet.org/content/vtac/view-license/1.1/)
-- 화면·그림 출처와 표시 조건: [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md)
+## 11. FAQ와 용어
+
+<details>
+<summary><b>Q. 이 도구가 거짓 경보를 자동으로 꺼 주나요?</b></summary>
+
+아니요. 사후 검토 도구입니다. 고정 Test에서 실제 VT 29건을 오경보 의심으로 분류했기 때문에 자동 해제에 쓰면 위험합니다.
+
+</details>
+
+<details>
+<summary><b>Q. 점수 0.89는 "VT일 확률 89%"인가요?</b></summary>
+
+아니요. 보정(calibration)하지 않은 모델 출력입니다. 고정 임계값 0.6511보다 크면 "VT 경보 지지", 작으면 "오경보 의심"으로 표시할 뿐입니다.
+
+</details>
+
+<details>
+<summary><b>Q. 시간 영향 지도의 주황 구간이 VT가 시작된 곳인가요?</b></summary>
+
+아니요. 그 구간을 기준값으로 바꿨을 때 **이 모델의 점수가 얼마나 변했는지**입니다. 의학적 원인 부위나 인과 기여도가 아니며, 창 크기·기준 입력 설정에 따라 달라질 수 있습니다.
+
+</details>
+
+<details>
+<summary><b>Q. 조합 6개가 모두 "VT 경보 지지"면 더 믿을 만한가요?</b></summary>
+
+아니요. 같은 모델에 입력만 바꾼 결과라 독립된 6개의 투표가 아닙니다. 모두 같아도 모두 틀릴 수 있습니다.
+
+</details>
+
+<details>
+<summary><b>Q. 왜 Test 결과를 보고 모델을 고치지 않았나요?</b></summary>
+
+Test를 보고 고치면 Test가 더 이상 "처음 보는 데이터"가 아니게 되어 성능이 부풀려집니다. 그래서 모델·임계값은 val에서만 고르고 Test는 한 번만 평가했습니다.
+
+</details>
+
+<details>
+<summary><b>Q. 코드만 받으면 바로 실행되나요?</b></summary>
+
+아니요. VTaC 1.1 원본(PhysioNet)과 승인된 고정 B0 모델 세트가 따로 필요합니다. 원본 파형과 가중치는 저장소에 올리지 않습니다. [12장](#12-저장소-안내와-실행)을 보세요.
+
+</details>
+
+| 용어 | 뜻 |
+|---|---|
+| AUROC | 임계값을 바꿔 가며 참·거짓을 얼마나 잘 나누는지 (1에 가까울수록 좋음) |
+| AP | 정밀도-재현율 곡선 아래 면적. 양성이 적을 때 더 엄격한 지표 |
+| 민감도 | 실제 VT 중 VT로 맞힌 비율. 놓친 VT(FN)가 많으면 낮아짐 |
+| 특이도 | 실제 거짓 경보 중 거짓으로 맞힌 비율 |
+| FN | 실제 VT를 오경보 의심으로 분류한 경우 (가장 위험한 오류) |
+| 판단 보류 | ECG가 없어 점수를 내지 않은 경우. 정확도 계산에서 조용히 빼지 않고 따로 보고 |
+| Δscore | 원점수 − 구간 대체 후 점수 |
+
+전체: [docs/12 FAQ와 용어집](docs/12_FAQ와_용어집.md)
+
+---
+
+## 12. 저장소 안내와 실행
+
+| 공간 | 내용 |
+|---|---|
+| [`main`](https://github.com/sonhyeonbin03/Son_3-2) | 이 소개 문서, `docs/` 상세 문서 12개, `assets/` 그림·화면 |
+| [`코드-수정-공간`](https://github.com/sonhyeonbin03/Son_3-2/tree/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84) | 팀 통합 코드와 고정 B0 검토 화면 ([실행 안내](https://github.com/sonhyeonbin03/Son_3-2/blob/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84/vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/README.md)) |
+| [`reference/vt-reviewdesk-v1.3.0-20261124`](https://github.com/sonhyeonbin03/Son_3-2/blob/a4f94984b873e45885cf8b2753e96f275fd0e12d/VT_REVIEWDESK_README.md) | 2026-11-24 기준 1.3.0 소스 사본 (현재 로컬 배포물과 구분) |
+
+```
+Son_3-2 (main)
+├── README.md            ← 지금 읽는 문서 (English: README.en.md)
+├── CHANGELOG.md         ← 버전별 변경 기록
+├── CITATION.cff         ← 인용 정보 ("Cite this repository")
+├── CONTRIBUTING.md      ← 기여·문서 수정 규칙
+├── LICENSE              ← 문서·그림 CC BY-SA 4.0
+├── docs/                ← 주제별 상세 설명 12개
+├── assets/
+│   ├── banner.svg
+│   ├── diagrams/        ← 시스템·전처리·모델 구조, 학습 곡선, 입력 제외 사례
+│   └── screenshots/     ← 검토 화면 3장, 파형 애니메이션
+└── .github/             ← 이슈·PR 템플릿
+```
+
+실행하려면 별도로 준비한 **VTaC 1.1 원본과 승인된 고정 B0 모델 세트**가 필요합니다. 작업 브랜치의 실행기는 반드시 `-Mode FixedB0`로 엽니다 (인자 없는 기본 모드는 과거 화면).
+
+```powershell
+Set-Location 'vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB'
+.\run_windows.ps1 -Mode FixedB0 -WorkspaceRoot '<작업공간>' -DataRoot '<VTaC 1.1 경로>' -Python '<python.exe>'
+```
+
+<details>
+<summary><b>📚 문서 지도 (펼치기)</b></summary>
+
+| 문서 | 내용 |
+|---|---|
+| [01 프로젝트 개요](docs/01_프로젝트_개요.md) | 배경, 목표, 사용 흐름, 범위 |
+| [02 데이터와 전처리](docs/02_데이터와_전처리.md) | VTaC 1.1, 분할, 필터·정규화 |
+| [03 시스템 구조](docs/03_시스템_구조.md) | 구성 요소, 고정 모델 연결, 재현성 |
+| [04 모델과 운영 정책](docs/04_모델과_운영정책.md) | B0 구조, 학습 설정, 임계값 |
+| [05 실행과 검토 화면](docs/05_실행과_검토화면.md) | 실행 준비, 화면별 설명 |
+| [06 평가와 한계](docs/06_평가와_한계.md) | val 동작 검증, Test 평가, ModelLab |
+| [07 개발 과정](docs/07_개발_과정.md) | 버전 타임라인, 팀 코드 통합 PR |
+| [08 팀과 협업](docs/08_팀과_협업.md) | 사람·AI 협업, 업로드 기준 |
+| [09 모델 카드](docs/09_모델카드.md) | 용도·용도 밖·지표·한계·윤리 |
+| [10 선행 연구와 차별성](docs/10_선행연구와_차별성.md) | 경보 피로 근거, 비교 대상, 기여 문장 |
+| [11 피드백과 반영](docs/11_피드백과_반영.md) | 피드백 4건의 평가와 구현 |
+| [12 FAQ와 용어집](docs/12_FAQ와_용어집.md) | 자주 묻는 질문, 지표 설명 |
+
+</details>
+
+---
+
+## 13. 인용·라이선스·출처
+
+이 저장소를 인용할 때는 GitHub 오른쪽의 **"Cite this repository"** 를 사용하거나 [CITATION.cff](CITATION.cff)를 참고하세요. 데이터를 사용했다면 VTaC 원 논문도 함께 인용해 주세요.
+
+```bibtex
+@inproceedings{lehman2023vtac,
+  title     = {VTaC: A Benchmark Dataset of Ventricular Tachycardia Alarms from ICU Monitors},
+  author    = {Lehman, Li-wei and Moody, Benjamin and Deep, Harsh and Wu, Feng and Saeed, Hasan and McCullum, Lucas and Perry, Diane and Struja, Tristan and Li, Qiao and Clifford, Gari and Mark, Roger},
+  booktitle = {Advances in Neural Information Processing Systems 36 (Datasets and Benchmarks Track)},
+  year      = {2023}
+}
+```
+
+- **데이터**: VTaC 1.1 — https://physionet.org/content/vtac/1.1/ · DOI [10.13026/jg2e-tf67](https://doi.org/10.13026/jg2e-tf67) · [CC BY-SA 4.0](https://physionet.org/content/vtac/view-license/1.1/)
+- **라이선스**: 이 `main`의 문서·그림은 데이터 라이선스에 맞춰 [CC BY-SA 4.0](LICENSE)으로 공개합니다. 코드 브랜치의 라이선스는 별도로 정합니다.
+- **그림·화면 출처와 표시 조건**: [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md)
+- **배경 근거**: Drew BJ et al., *PLoS One* 2014;9(10):e110274 · Clifford GD et al., PhysioNet/CinC Challenge 2015
 
 ---
 
 <div align="center">
-<sub>건양대학교 의료IT공학과 · 3학년 2학기 설계 · VT 알람 ReviewDesk</sub>
+<sub>건양대학교 의료IT공학과 · 3학년 2학기 설계 · VT 알람 ReviewDesk</sub><br/>
+<sub>질문이나 오류 제보는 <a href="https://github.com/sonhyeonbin03/Son_3-2/issues">Issues</a>로 남겨 주세요.</sub>
 </div>
