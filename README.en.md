@@ -17,7 +17,7 @@ A post-hoc review prototype for ICU ventricular tachycardia (VT) alarms that sho
 </div>
 
 > [!WARNING]
-> A course design prototype for **post-hoc review only**. Scores are not calibrated clinical probabilities. On the fixed test evaluation the model labelled **29 of 137 true VT alarms as "suspected false alarm"**. Do not use it for diagnosis, treatment, real-time alarm control or automatic alarm silencing.
+> A course design prototype for **post-hoc review only**. Scores are not calibrated clinical probabilities. In the 2026-11-24 fixed-B0 primary result the model labelled **29 of 137 true VT alarms as "suspected false alarm"**. Do not use it for diagnosis, treatment, real-time alarm control or automatic alarm silencing.
 
 ## Why
 
@@ -49,7 +49,7 @@ Example: for validation alarm `0060de_0560`, the full-input score is 0.8887 (sup
 | Model | ReviewFusionCNN B0, 5,978 parameters: shared ECG encoder, separate PPG encoder, masked softmax gate fusion |
 | Selection | Seed 2027, epoch 18 by val AP; threshold 0.6511 by val F1. Single model, not an ensemble |
 
-## Results (fixed test evaluation, 2026-11-24, single run)
+## Results (2026-11-24 fixed-B0 evaluation batch, primary model)
 
 | AUROC | AP | Sensitivity | Specificity | Precision | F1 |
 |:---:|:---:|:---:|:---:|:---:|:---:|
@@ -60,7 +60,7 @@ TP/TN/FP/FN = 108/307/35/29 on 479 scored alarms; 3 abstained (no ECG). The same
 ## Verification
 
 - 10,074 annotated waveform files checked by SHA256; zero record overlap between splits
-- App 1.3.0 matches 1.2.0 on all 495 validation alarms; 27 UI/storage regression checks and 65 release-package checks passed
+- App 1.3.0 matches 1.2.0 on all 495 validation alarms; 27 UI/storage regression checks passed; 65 independent release-package checks completed on 2026-11-24
 - The model is bound by explicit weight and preprocessing hashes; it refuses to run on mismatch
 
 ## Team

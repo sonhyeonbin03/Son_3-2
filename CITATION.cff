@@ -1,6 +1,6 @@
 cff-version: 1.2.0
-message: "If you refer to this project, please cite it as below. If you use the data, please also cite the VTaC paper."
-title: "VT Alarm ReviewDesk: post-hoc review of ICU ventricular tachycardia alarms with ECG·PPG and a fixed CNN"
+message: "If you refer to this project documentation, please cite it as below. If you use the data, please also cite the VTaC paper."
+title: "VT Alarm ReviewDesk: project documentation for a post-hoc review prototype of ICU ventricular tachycardia alarms"
 type: software
 authors:
   - family-names: "손"
@@ -14,9 +14,7 @@ authors:
     given-names: "민수"
     affiliation: "Konyang University, Department of Medical IT Engineering"
 repository-code: "https://github.com/sonhyeonbin03/Son_3-2"
-version: "1.3.0"
-date-released: "2026-11-23"
-license: CC-BY-SA-4.0
+abstract: "This entry cites the documentation and figures on the main branch, which describe local app 1.3.0. Documentation and figures are CC BY-SA 4.0 (see LICENSE). The license of the source code on other branches has not been decided and is not covered by this entry."
 keywords:
   - ventricular tachycardia
   - false alarm
