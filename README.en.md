@@ -39,6 +39,14 @@ Example: for validation alarm `0060de_0560`, the full-input score is 0.8887 (sup
 
 <img src="assets/diagrams/input-exclusion-example.png" alt="Score change when ECG II is excluded" width="640">
 
+### Actual app demonstration
+
+<img src="assets/screenshots/app-demo-0060de_0560.gif" alt="Edited ReviewDesk 1.3.0 app screenshots: full-input score 0.8887, existing combination table showing 0.5809 with ECG II excluded, and recorded-waveform seek views" width="820">
+
+**Edited demonstration assembled from real ReviewDesk 1.3.0 screenshots; not a continuous screen recording.** Only validation alarm `0060de_0560` is shown: the full-input score (0.8887), the existing input-combination table (0.5809 with ECG II excluded), then seek views from −10 to 0 s before the alarm. No input-selection action is demonstrated.
+
+The model result is computed once for the whole 10-second input window and stays fixed while the replay cursor moves; seeking does not trigger new inference. The edited timing does not measure app latency or continuous playback performance, and the demonstration provides no evidence of clinical effectiveness. Header and footer annotations were added during editing. The interface and in-image annotations are in Korean. [Capture conditions and limitations](assets/screenshots/app-demo-0060de_0560.manifest.json).
+
 ## Data & model
 
 | Item | Value |
