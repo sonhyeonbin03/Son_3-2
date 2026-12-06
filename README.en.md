@@ -1,0 +1,82 @@
+<div align="center">
+
+<img src="assets/banner.svg" alt="VT Alarm ReviewDesk" width="100%">
+
+# 🫀 VT Alarm ReviewDesk
+
+**Re-open the alarm, compare the inputs, keep the reasoning.**
+
+A post-hoc review prototype for ICU ventricular tachycardia (VT) alarms that shows ECG·PPG waveforms together with a fixed CNN's input-dependent responses.
+
+[한국어 README](README.md)
+
+<img src="assets/screenshots/waveform-replay-0060de_0560.gif" alt="10-second ECG II, ECG V and PPG before a VT alarm" width="800">
+
+<sub>Validation alarm <code>0060de_0560</code>, model input window (−10 to 0 s relative to the alarm). Raw VTaC 1.1 data with display band-pass filters only; not an app recording or model output.</sub>
+
+</div>
+
+> [!WARNING]
+> A course design prototype for **post-hoc review only**. Scores are not calibrated clinical probabilities. In the 2026-11-24 fixed-B0 primary result the model labelled **29 of 137 true VT alarms as "suspected false alarm"**. Do not use it for diagnosis, treatment, real-time alarm control or automatic alarm silencing.
+
+## Why
+
+- In a 31-day study of five ICUs (461 adults) at UCSF, monitors produced 2,558,760 alarms, and **88.8% of 12,671 annotated arrhythmia alarms were false** ([Drew et al., PLoS One 2014](https://doi.org/10.1371/journal.pone.0110274)).
+- A single AI score does not tell the reviewer *which signal* it relies on, *how fragile* it is to noisy segments, or *what the conditions were* when a decision was made.
+
+## What it does
+
+| Feature | Description |
+|---|---|
+| Waveforms & availability | Synchronised ECG II, ECG V and PPG for the 10 s before the alarm, with per-channel availability flags |
+| Fixed B0 score | Same weights, preprocessing and threshold every time; abstains when no ECG is available |
+| Input-combination comparison | All 8 channel subsets: 6 scored (ECG present), 2 abstained with a reason |
+| Time-segment influence | 1 s windows, 0.5 s stride, replaced by a baseline; shows `Δscore = original − replaced` |
+| Recorded-waveform replay | One shared clock for three channels, 0.25–4× speed, keyboard control |
+| Review history | Reviewer status, judgement and notes stored with the input subset, influence map and model/input hashes (SQLite, JSON export) |
+
+Example: for validation alarm `0060de_0560`, the full-input score is 0.8887 (supports VT) but drops to 0.5809 (suspected false alarm) when ECG II is removed — the reviewer can see that the decision leans on ECG II.
+
+<img src="assets/diagrams/input-exclusion-example.png" alt="Score change when ECG II is excluded" width="640">
+
+### Actual app demonstration
+
+<img src="assets/screenshots/app-demo-0060de_0560.gif" alt="Edited ReviewDesk 1.3.0 app screenshots: full-input score 0.8887, existing combination table showing 0.5809 with ECG II excluded, and recorded-waveform seek views" width="820">
+
+**Edited demonstration assembled from real ReviewDesk 1.3.0 screenshots; not a continuous screen recording.** Only validation alarm `0060de_0560` is shown: the full-input score (0.8887), the existing input-combination table (0.5809 with ECG II excluded), then seek views from −10 to 0 s before the alarm. No input-selection action is demonstrated.
+
+The model result is computed once for the whole 10-second input window and stays fixed while the replay cursor moves; seeking does not trigger new inference. The edited timing does not measure app latency or continuous playback performance, and the demonstration provides no evidence of clinical effectiveness. Header and footer annotations were added during editing. The interface and in-image annotations are in Korean. [Capture conditions and limitations](assets/screenshots/app-demo-0060de_0560.manifest.json).
+
+## Data & model
+
+| Item | Value |
+|---|---|
+| Dataset | [VTaC 1.1](https://physionet.org/content/vtac/1.1/), PhysioNet, CC BY-SA 4.0 — 5,037 annotated alarms, 2,260 records |
+| Split | Official record-level split: train 4,060 / val 495 / test 482 alarms |
+| Input | `[290, 300)` s, 250 Hz, `[3, 2500]`; ECG 0.5–40 Hz + train z-score, PPG 0.5–8 Hz + median/MAD |
+| Model | ReviewFusionCNN B0, 5,978 parameters: shared ECG encoder, separate PPG encoder, masked softmax gate fusion |
+| Selection | Seed 2027, epoch 18 by val AP; threshold 0.6511 by val F1. Single model, not an ensemble |
+
+## Results (2026-11-24 fixed-B0 evaluation batch, primary model)
+
+| AUROC | AP | Sensitivity | Specificity | Precision | F1 |
+|:---:|:---:|:---:|:---:|:---:|:---:|
+| 0.9289 | 0.8388 | 78.83% | 89.77% | 75.52% | 0.7714 |
+
+TP/TN/FP/FN = 108/307/35/29 on 479 scored alarms; 3 abstained (no ECG). The same test set was re-evaluated later during development, so it is no longer treated as an untouched final test.
+
+## Verification
+
+- 10,074 annotated waveform files checked by SHA256; zero record overlap between splits
+- App 1.3.0 matches 1.2.0 on all 495 validation alarms; 27 UI/storage regression checks passed; 65 independent release-package checks completed on 2026-11-24
+- The model is bound by explicit weight and preprocessing hashes; it refuses to run on mismatch
+
+## Team
+
+Konyang University, Department of Medical IT Engineering — 3rd-year design project.
+Students: 손현빈 Son Hyeonbin ([@sonhyeonbin03](https://github.com/sonhyeonbin03)) · 홍성우 ([@ghdtjddn0304-sketch](https://github.com/ghdtjddn0304-sketch)) · 조민수 ([@minsiiiu](https://github.com/minsiiiu)). Development was supported by two AI teams (Claude and GPT) that cross-review each other's work; scope and publication decisions are made by the human team.
+
+## Citation & license
+
+See [CITATION.cff](CITATION.cff). Please also cite the VTaC paper: Lehman L. et al., *VTaC: A Benchmark Dataset of Ventricular Tachycardia Alarms from ICU Monitors*, NeurIPS 2023 Datasets and Benchmarks Track.
+Documentation and figures on `main` are released under [CC BY-SA 4.0](LICENSE).

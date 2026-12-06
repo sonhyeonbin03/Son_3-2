@@ -1,0 +1,25 @@
+Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+
+Copyright (c) 2026 손현빈 · 홍성우 · 조민수
+(Konyang University, Department of Medical IT Engineering)
+
+Scope
+-----
+This license applies to the documentation and figures on the `main` branch
+of this repository (README.md, README.en.md, docs/, assets/).
+Screenshots and figures that display VTaC 1.1 waveforms are adaptations of
+data licensed under CC BY-SA 4.0 and must be shared under the same license.
+Source code on other branches is NOT covered by this file; its license is
+decided separately.
+
+You are free to share and adapt this material for any purpose, provided that
+you give appropriate credit, indicate if changes were made, and distribute
+your contributions under the same license.
+
+Full legal code: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+Human-readable summary: https://creativecommons.org/licenses/by-sa/4.0/
+
+Data attribution
+----------------
+VTaC: Ventricular Tachycardia Alarm Database, version 1.1. PhysioNet.
+https://doi.org/10.13026/jg2e-tf67 — licensed under CC BY-SA 4.0.

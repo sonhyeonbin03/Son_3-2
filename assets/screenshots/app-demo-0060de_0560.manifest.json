@@ -1,0 +1,138 @@
+{
+  "kind": "Actual app screenshots edited into a demonstration GIF; not continuous screen recording",
+  "app_version": "1.3.0",
+  "training_code_version": "1.2.0",
+  "model": "Fixed B0 seed2027 epoch18",
+  "event": {
+    "split": "val",
+    "record": "0060de",
+    "event": "0060de_0560"
+  },
+  "output": {
+    "sha256": "daf2275bdc8149c4ebc26d4ee67981da9447a042d5ca0df5f798483bfda7b1d2",
+    "bytes": 2225958,
+    "dimensions": [
+      1184,
+      834
+    ],
+    "decoded_frames": 13,
+    "duration_ms": 15000,
+    "frame_durations_ms": [
+      2000,
+      3000,
+      500,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      1000,
+      500
+    ]
+  },
+  "sequence": "2s full-input score + 3s existing combination table + 10s edited replay seeks",
+  "edit": {
+    "crop_xyxy": [
+      5,
+      80,
+      1189,
+      828
+    ],
+    "body_pixels_reconstructed": false,
+    "header_footer": "External identifying captions; actual screenshot body unchanged except crop/palette encoding",
+    "caption": "실제 앱 · 시연 편집; 구간 탐색 캡처 편집 · 연속 녹화 아님"
+  },
+  "screen_scores": {
+    "full_input": "0.8887",
+    "II_excluded_existing_table": "0.5809"
+  },
+  "threshold": {
+    "actual_app_JSON": 0.6511094570159912,
+    "caption_rounded": "0.6511",
+    "native_chart_label": "0.651"
+  },
+  "preserved": {
+    "app_source_binding_checkpoint_pointer": true,
+    "original_DB_sha256_unchanged": true,
+    "DB_row_counts_before_after": {
+      "calculations": [
+        25,
+        25
+      ],
+      "notes": [
+        0,
+        0
+      ],
+      "journal_metadata": [
+        3,
+        3
+      ]
+    }
+  },
+  "limits": [
+    "Only val event 0060de_0560",
+    "No new inference, model training, Test data or Test calculations",
+    "Existing combination table only; no 111-to-011 selection action",
+    "Replay seek screenshots do not demonstrate continuous playback smoothness or application latency",
+    "Whole-10-second model score stays fixed during cursor movement; no clinical effectiveness evaluation"
+  ],
+  "caption_ko": "실제 앱 1.3.0 · val 0060de_0560 · 시연 편집. 기존 입력 조합 점수 비교와 사전 기록 구간 탐색 캡처를 편집했으며 연속 녹화가 아닙니다. 전체 10초 분석 결과는 고정됩니다.",
+  "source_frame_sha256": [
+    {
+      "sequence": 0,
+      "sha256": "ab47eae8856da76b5d6155ab2789f75fef74c73294ba431a9159ba52521f8056"
+    },
+    {
+      "sequence": 1,
+      "sha256": "44b59a813b2aa8e4d463a5b5e65f0051775b0e61a84ee5a0c0e9388526e7c82b"
+    },
+    {
+      "sequence": 2,
+      "sha256": "ecabf947a34746ba513996023249ea8ebf1b98ec39dde947b7031fb4dd5e079e"
+    },
+    {
+      "sequence": 3,
+      "sha256": "4c164e1b34423247ccda5a59e94bf235bf430980b3c9a9f9685724a5e294389d"
+    },
+    {
+      "sequence": 4,
+      "sha256": "79b696dca4064d6afbd99bbdda5a298b65a4e19b8d170cd7e6bd5945a6f7a06b"
+    },
+    {
+      "sequence": 5,
+      "sha256": "f30378ff836956ed0e175431b9c56d6dc28fbf8339d1df288f27704b33267b65"
+    },
+    {
+      "sequence": 6,
+      "sha256": "34ef031587d4557b4f6fdec4d4340a682d6b39682264241e0d2198f6b83b4435"
+    },
+    {
+      "sequence": 7,
+      "sha256": "8146c318e897a7a0de94cbb71f750ca10353592ff7ae5d6f7086743d867a936f"
+    },
+    {
+      "sequence": 8,
+      "sha256": "718cfd202252ce2d1556cc50e90880041367f84f6a6b46bf6952ad52cce0a42b"
+    },
+    {
+      "sequence": 9,
+      "sha256": "63d4d1c49bf543fb41cb15e15a4a0bb44794454ecbb3018ae61b807b11547c53"
+    },
+    {
+      "sequence": 10,
+      "sha256": "8dfdbd9918a29323c4ed856f812ba1d667ee9bf1aea3d3aca095598eefd39218"
+    },
+    {
+      "sequence": 11,
+      "sha256": "53e481e72bfb1fa14c01b03f1198f6711cd48435de98ad8d4c5b801d39b9c447"
+    },
+    {
+      "sequence": 12,
+      "sha256": "dabdb8741eb4ac24eaf710acb2e859b87846142004b80ca05724798c758de500"
+    }
+  ],
+  "review_status": "Claude final review: conditional approval 2026-12-06; published in README section 3 (PR #17). Not a continuous screen recording."
+}
