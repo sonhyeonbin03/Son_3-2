@@ -8,6 +8,7 @@
 - `docs/09`~`docs/12`: 모델 카드, 선행 연구와 차별성, 피드백과 반영, FAQ와 용어집
 - `README.en.md` 영문 요약, `CITATION.cff`, `LICENSE`(문서·그림 CC BY-SA 4.0), 이슈·PR 템플릿
 - 그림: 배너, val 경보 파형 애니메이션, 입력 제외 대표 사례
+- 실제 앱 시연 GIF(2026-12-06): ReviewDesk 1.3.0 화면 캡처를 편집한 val 경보 1건 시연. 연속 녹화 아님, 제작 조건 manifest 동봉
 
 ## [ModelLab 2.x] 2026-12 (앱과 분리)
 ### 결과
