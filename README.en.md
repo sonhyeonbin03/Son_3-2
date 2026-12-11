@@ -69,12 +69,17 @@ TP/TN/FP/FN = 108/307/35/29 on 479 scored alarms; 3 abstained (no ECG). The same
 
 The repository ships the fixed B0 weights (seed 2027, 40 KB) and one validation alarm (`0060de_0560`, original VTaC WFDB files, official SHA256). No other download is needed.
 
+Tested on Python 3.11–3.13 (CI: Ubuntu 3.11/3.12/3.13, Windows 3.12).
+
 ```bash
-git clone https://github.com/sonhyeonbin03/Son_3-2.git && cd Son_3-2
+git clone https://github.com/sonhyeonbin03/Son_3-2.git
+cd Son_3-2
 pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 python demo/run_demo.py   # full score 0.8887 (VT alarm supported); without ECG II 0.5809 (suspected false alarm)
-python -m pytest tests    # 35 automated checks
+streamlit run demo/app_demo.py   # simplified review screen on the same sample
+python demo/verify_val_metrics.py   # recompute threshold 0.6511, val AP/AUROC from 495 val predictions
+python -m pytest tests    # 41 automated checks
 ```
 
 The demo refuses to run if the weight or preprocessing hash differs from `model_binding.json`, and fails unless the score and gate weights (training-time validation record) and the ECG-II-excluded score (app 1.3.0 verification export, 2026-11-23) match within an absolute tolerance of 1e-5. GitHub Actions runs both on Ubuntu and Windows for every commit. This reproduces one case's behaviour, not the reported performance.

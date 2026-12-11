@@ -291,3 +291,75 @@ def test_condition_selection_ignores_stale_widget_events():
     # 이전 렌더(revision 0)에서 온 늦은 이벤트는 무시
     assert not cs.choose(state, "ctx", keys, "-V", current["revision"], "all")
     assert state[cs.slot("ctx")]["value"] == "-II"
+
+
+# ---------------------------------------------------------------- 학습 코드 1.2.0 (합성 데이터)
+
+def test_validation_threshold_is_midpoint_of_best_f1_partition():
+    from vt_review.training import validation_metrics
+    y = np.array([0, 0, 0, 1, 0, 1, 1, 1])
+    scores = np.array([0.05, 0.2, 0.3, 0.4, 0.55, 0.6, 0.8, 0.9])
+    report = validation_metrics(y, scores)
+    threshold = report["threshold_selection"]["midpoint"]
+    # 선택된 분할을 바꾸지 않는 두 점수 사이의 중간값
+    assert report["threshold_selection"]["same_validation_positive_set"]
+    assert report["at_val_threshold"]["f1"] == max(
+        2 * ((y == 1) & (scores >= t)).sum() / (2 * ((y == 1) & (scores >= t)).sum() + ((y == 0) & (scores >= t)).sum()
+                                                 + ((y == 1) & (scores < t)).sum()) for t in scores)
+    assert not np.any(np.isclose(scores, threshold))
+
+
+def test_training_loop_runs_and_saves_contracted_checkpoint(tmp_path):
+    from vt_review.training import DEFAULT_TRAINING, train_one
+    generator = np.random.default_rng(0)
+    n = 48
+    y = np.tile([0.0, 1.0], n // 2).astype(np.float32)
+    x = generator.normal(size=(n, 3, 2500)).astype(np.float32)
+    x[y == 1, 0, ::50] += 4  # 양성 사례에 단순한 패턴
+    split = np.array(["train"] * 32 + ["val"] * 16)
+    arrays = {"x": x, "y": y, "mask": np.ones((n, 3), dtype=np.float32), "split": split,
+              "record": np.array([f"r{i}" for i in range(n)]), "event": np.array([f"r{i}_1" for i in range(n)])}
+    config = dict(DEFAULT_TRAINING, max_epochs=2, patience=2, batch_size=16, threads=1)
+    report, history = train_one(2027, arrays, config, dict(vdata.DEFAULT_PREPROCESS), tmp_path)
+    saved = torch.load(tmp_path / "b0_seed2027_best.pt", map_location="cpu", weights_only=True)
+    assert saved["test_locked"] and saved["threshold_rule"] == run_demo.THRESHOLD_RULE
+    assert 0 <= saved["threshold"] <= 1 and len(history) >= 1
+    assert (tmp_path / "validation_predictions_seed2027.csv").is_file()
+
+
+def test_training_refuses_test_split(tmp_path):
+    from vt_review.training import DEFAULT_TRAINING, train_one
+    arrays = {"x": np.zeros((2, 3, 2500), np.float32), "y": np.array([0, 1], np.float32),
+              "mask": np.ones((2, 3), np.float32), "split": np.array(["train", "test"]),
+              "record": np.array(["a", "b"]), "event": np.array(["a_1", "b_1"])}
+    with pytest.raises(ValueError, match="Test"):
+        train_one(1, arrays, DEFAULT_TRAINING, {}, tmp_path)
+
+
+# ---------------------------------------------------------------- 화면 데모
+
+def test_demo_screen_renders_and_reacts_to_input_exclusion():
+    from streamlit.testing.v1 import AppTest
+    app = AppTest.from_file(str(ROOT / "demo/app_demo.py"), default_timeout=120).run()
+    assert not app.exception
+    assert [m.value for m in app.metric] == ["0.8887", "0.8887"]
+    app.checkbox(key="use_II").uncheck().run()
+    assert not app.exception and app.metric[1].value == "0.5809"
+
+
+# ---------------------------------------------------------------- val 근거 재계산
+
+def test_val_predictions_reproduce_threshold_and_metrics():
+    import verify_val_metrics as vm
+    report, total, deferred = vm.recompute(vm.load_predictions())
+    recorded = json.loads((vm.RESULTS / "validation_report_seed2027.json").read_text(encoding="utf-8"))
+    binding = json.loads(vm.BINDING.read_text(encoding="utf-8"))
+    assert (total, deferred) == (495, 3)
+    assert all(ok for _, _, ok in vm.compare(report, recorded, binding).values())
+
+
+def test_val_csv_row_matches_demo_sample(demo_result):
+    import verify_val_metrics as vm
+    row = next(r for r in vm.load_predictions() if r["event"] == "0060de_0560")
+    assert float(row["score"]) == run_demo.EXPECTED["score"]
+    assert abs(float(row["score"]) - demo_result["score"]) <= run_demo.TOLERANCE

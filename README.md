@@ -18,8 +18,7 @@
 ![Integrity](https://img.shields.io/badge/파형%20무결성-10%2C074%20파일%20SHA256-2ea043?style=flat-square)
 [![CI](https://github.com/sonhyeonbin03/Son_3-2/actions/workflows/ci.yml/badge.svg)](https://github.com/sonhyeonbin03/Son_3-2/actions/workflows/ci.yml)
 ![Repro](https://img.shields.io/badge/클론%20후%20재현-val%200.8887-2ea043?style=flat-square)
-![Deploy](https://img.shields.io/badge/배포%20검사-65%20통과-2ea043?style=flat-square)
-![Parity](https://img.shields.io/badge/val%20판정%20일치-495%2F495-2ea043?style=flat-square)
+![Python](https://img.shields.io/badge/Python-3.11–3.13-3776ab?style=flat-square)
 ![License](https://img.shields.io/badge/코드-MIT-blue?style=flat-square)
 ![License](https://img.shields.io/badge/문서·그림·가중치-CC%20BY--SA%204.0-lightgrey?style=flat-square)
 
@@ -37,12 +36,17 @@
 
 원자료 전체나 별도 파일 없이, 이 저장소에 포함된 **고정 B0 가중치(seed 2027)** 와 **검증(val) 경보 `0060de_0560` 원본 1건**으로 앱 1.3.0과 같은 계산 경로를 다시 실행합니다.
 
+Python **3.11–3.13**에서 확인했습니다 (CI: Ubuntu 3.11·3.12·3.13, Windows 3.12).
+
 ```bash
-git clone https://github.com/sonhyeonbin03/Son_3-2.git && cd Son_3-2
+git clone https://github.com/sonhyeonbin03/Son_3-2.git
+cd Son_3-2
 pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 python demo/run_demo.py      # 약 5초, 아래 표 출력 + 재현 검사
-python -m pytest tests       # 자동 검사 35개
+python demo/verify_val_metrics.py  # val 예측 495행으로 임계값 0.6511·AP·AUROC 재계산
+streamlit run demo/app_demo.py  # 검토 화면 데모 (브라우저에서 입력을 빼 보며 점수 변화 확인)
+python -m pytest tests       # 자동 검사 41개
 ```
 
 ```text
@@ -56,6 +60,12 @@ python -m pytest tests       # 자동 검사 35개
 
 - **무엇을 확인하나**: 가중치 SHA256·전처리 해시가 [`model_binding.json`](vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/config/model_binding.json)과 일치해야 실행되고, 점수·게이트 가중치(2026-11-17 학습 실행의 val 기록)와 ECG II 제외 점수(2026-11-23 앱 검증 기록)가 절대오차 1e-5 안에서 같아야 통과합니다.
 - **자동 실행**: [GitHub Actions](https://github.com/sonhyeonbin03/Son_3-2/actions/workflows/ci.yml)가 커밋마다 Ubuntu·Windows에서 pytest와 이 데모를 실행합니다.
+- **화면 데모**: 같은 계산 코어로 만든 간소화 화면입니다. 왼쪽에서 입력을 빼면 점수·판정이 바뀌고, 오른쪽 파형 위에 시간 구간 영향이 칠해집니다. 경보 목록·검토 기록 저장이 있는 전체 앱은 VTaC 원본이 필요합니다.
+
+<img src="assets/screenshots/demo-app-0060de_0560.png" alt="클론 데모 화면: 전체 입력 점수 0.8887, 입력 조합 표, ECG II·ECG V·PPG 파형 위 시간 구간 영향" width="100%">
+
+- **임계값·지표 근거**: [`results/b0_seed2027_val/`](results/b0_seed2027_val/)의 val 예측 495행과 학습 코드의 임계값 함수로 **임계값 0.6511, val AP 0.8742, AUROC 0.9501, 혼동행렬 118/22/28/324**를 다시 계산해 기록값과 대조합니다.
+- **학습 코드**: 이 가중치를 만든 학습 코드 1.2.0도 들어 있습니다 ([`train_b0.py`](vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/train_b0.py), [`vt_review/training.py`](vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/vt_review/training.py)). 전체 학습은 VTaC 원본이 필요하고, 학습 루프·임계값 규칙은 합성 데이터로 CI에서 검사합니다.
 - **범위**: 사례 1건의 동작 재현이며 성능 재현이 아닙니다. Test 파형은 포함하지 않습니다. 자세히: [demo/README.md](demo/README.md)
 
 ## 0. 30초 요약
@@ -384,8 +394,9 @@ val로 고른 seed 2027 · epoch 18 · 임계값 0.6511을 고정한 뒤 평가�
 |---|---|
 | val 공식 495건 | 492건 점수, 3건 ECG 부재 보류 |
 | 1.2.0과 비교 | 판정 **전부 일치** |
-| 회귀 검사 | 저장 보호 12 · UI 10 · 선택 이벤트 5, 총 27개 통과 |
-| 배포 검사 | ZIP 독립 검사 65개 통과 (2026-11-24 완료) |
+| 회귀 검사 | 저장 보호 12 · UI 10 · 선택 이벤트 5, 총 27개 통과 (로컬 기록) |
+| 배포 검사 | ZIP 독립 검사 65개 통과 (2026-11-24, 로컬 기록) |
+| **저장소 자동 검사** | **pytest 41개, 커밋마다 CI(Ubuntu·Windows, Python 3.11–3.13)** — 위 세 줄은 VTaC 전체가 필요한 로컬 검사라 저장소에서 다시 돌릴 수 없고, 저장소에서 확인 가능한 것은 이 줄입니다 |
 
 ### 후보 모델 실험 (ModelLab 2.x, 2026-12)
 
@@ -586,7 +597,7 @@ Test를 보고 고치면 성능이 부풀려집니다. 현재 앱의 seed·epoch
 | 공간 | 내용 |
 |---|---|
 | [`main`](https://github.com/sonhyeonbin03/Son_3-2) | 소개 문서·`docs/`·`assets/` + **앱 1.3.0 코드(`vt-migration/`)**, 재현 데모(`demo/`), 자동 검사(`tests/`, CI) |
-| [`코드-수정-공간`](https://github.com/sonhyeonbin03/Son_3-2/tree/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84) | 팀 통합 코드와 고정 B0 검토 화면 ([실행 안내](https://github.com/sonhyeonbin03/Son_3-2/blob/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84/vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/README.md)) |
+| [`코드-수정-공간`](https://github.com/sonhyeonbin03/Son_3-2/tree/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84) | 팀 통합 코드 작업 공간 (**2026-12-11 main에 커밋 이력째 병합**, [실행 안내](https://github.com/sonhyeonbin03/Son_3-2/blob/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84/vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/README.md)) |
 | [`reference/vt-reviewdesk-v1.3.0-20261124`](https://github.com/sonhyeonbin03/Son_3-2/blob/a4f94984b873e45885cf8b2753e96f275fd0e12d/VT_REVIEWDESK_README.md) | 2026-11-24 기준 1.3.0 소스 사본 (현재 로컬 배포물과 구분) |
 
 ```
@@ -598,12 +609,14 @@ Son_3-2 (main)
 ├── LICENSE              ← 문서·그림·가중치·샘플 CC BY-SA 4.0
 ├── LICENSE-CODE         ← 소스 코드 MIT
 ├── requirements.txt     ← 데모·검사용 고정 버전
-├── demo/                ← 1분 재현: 고정 B0 가중치 + val 경보 1건 + run_demo.py
-├── tests/               ← pytest 35개 (재현·계약·모델·전처리·설명·검토 기록)
+├── demo/                ← 1분 재현: 고정 B0 가중치 + val 경보 1건 + run_demo.py · app_demo.py(화면) · verify_val_metrics.py
+├── results/b0_seed2027_val/ ← 학습 실행의 val 예측 495행·지표·학습 곡선 원본
+├── tests/               ← pytest 41개 (재현·계약·모델·전처리·설명·검토 기록·학습 루프·화면·val 근거)
 ├── vt-migration/jo-baseline/01_CORE/
 │   ├── 01_AUDIT ~ 07_FINAL_TEST/   ← 팀 기준 연구 코드 (감사·전처리·B0/B1/B2·최종 평가)
 │   └── 08_REVIEW_WEB/fixed_b0_review/
-│       ├── vt_review/   ← 모델(ReviewFusionCNN)·전처리·입력 제외·시간 구간 영향
+│       ├── train_b0.py  ← 학습 진입점 (코드 1.2.0, VTaC 원본 필요)
+│       ├── vt_review/   ← 모델(ReviewFusionCNN)·전처리·학습(training.py)·입력 제외·시간 구간 영향
 │       ├── app/         ← Streamlit 화면·검토 기록(SQLite)·저장 보호
 │       └── config/model_binding.json  ← 가중치·전처리 해시 고정
 ├── docs/                ← 주제별 상세 설명 12개
@@ -618,7 +631,7 @@ Son_3-2 (main)
 
 | | 필요한 것 | 확인되는 것 |
 |---|---|---|
-| ① 1분 재현 (클론만) | 이 저장소 + `requirements.txt` | 고정 B0 점수·입력 조합·시간 구간 영향, 해시 계약, 35개 자동 검사 |
+| ① 1분 재현 (클론만) | 이 저장소 + `requirements.txt` | 고정 B0 점수·입력 조합·시간 구간 영향, 화면 데모, val 임계값·지표 재계산, 해시 계약, 41개 자동 검사 |
 | ② 검토 화면 전체 | + [VTaC 1.1](https://physionet.org/content/vtac/1.1/) 원본(PhysioNet), 가중치 실행 폴더(manifest 포함) | 경보 목록·재생·검토 기록 저장을 포함한 Streamlit 앱 1.3.0 |
 
 ②의 실행기는 반드시 `-Mode FixedB0`로 엽니다 (인자 없는 기본 모드는 과거 화면).
