@@ -50,11 +50,11 @@ python -m pytest tests       # 자동 검사 35개
   II+V+PLETH           0.8887  VT 경보 지지
   V+PLETH              0.5809  오경보 의심      ← ECG II를 빼면 임계값 0.6511 아래로
   ...
-재현 검사: 통과 (학습 당시 기록값과 일치)
+재현 검사: 통과 (학습·앱 검증 기록값과 절대오차 1e-5 이내)
 ```
 
-- **무엇을 확인하나**: 가중치 SHA256·전처리 해시가 [`model_binding.json`](vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/config/model_binding.json)과 일치해야 실행되고, 점수·게이트 가중치가 2026-11-17 학습 실행의 val 기록값과 1e-5 안에서 같아야 통과합니다.
-- **자동 실행**: [GitHub Actions]({R}/actions/workflows/ci.yml)가 커밋마다 Ubuntu·Windows에서 pytest와 이 데모를 실행합니다.
+- **무엇을 확인하나**: 가중치 SHA256·전처리 해시가 [`model_binding.json`](vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/config/model_binding.json)과 일치해야 실행되고, 점수·게이트 가중치(2026-11-17 학습 실행의 val 기록)와 ECG II 제외 점수(2026-11-23 앱 검증 기록)가 절대오차 1e-5 안에서 같아야 통과합니다.
+- **자동 실행**: [GitHub Actions](https://github.com/sonhyeonbin03/Son_3-2/actions/workflows/ci.yml)가 커밋마다 Ubuntu·Windows에서 pytest와 이 데모를 실행합니다.
 - **범위**: 사례 1건의 동작 재현이며 성능 재현이 아닙니다. Test 파형은 포함하지 않습니다. 자세히: [demo/README.md](demo/README.md)
 
 ## 0. 30초 요약

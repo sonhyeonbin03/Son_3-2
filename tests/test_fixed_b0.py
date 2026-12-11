@@ -49,13 +49,14 @@ def test_demo_reproduces_recorded_validation_score(demo_result):
 
 
 def test_demo_gate_weights_match_record(demo_result):
-    assert np.allclose(demo_result["gate"], run_demo.EXPECTED["gate"], atol=run_demo.TOLERANCE)
+    assert np.allclose(demo_result["gate"], run_demo.EXPECTED["gate"], rtol=0, atol=run_demo.TOLERANCE)
     assert abs(sum(demo_result["gate"]) - 1) < 1e-6
 
 
 def test_demo_excluding_ecg_ii_crosses_threshold(demo_result):
     without_ii = next(c for c in demo_result["combinations"] if c["excluded"] == ["II"])
-    assert round(without_ii["score"], 4) == run_demo.EXPECTED_WITHOUT_II
+    assert abs(without_ii["score"] - run_demo.EXPECTED_WITHOUT_II) <= run_demo.TOLERANCE
+    assert round(without_ii["score"], 4) == 0.5809  # README 공개 표시값
     assert without_ii["score"] < demo_result["threshold"] <= demo_result["score"]
 
 

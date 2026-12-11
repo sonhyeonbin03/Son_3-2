@@ -5,7 +5,8 @@
     python demo/run_demo.py --json     # 기계 판독용 결과
 
 앱 1.3.0(고정 B0 검토 화면)과 같은 코드 경로를 쓴다:
-    VTaC WFDB 읽기 → [290,300)초 자르기 → 대역 통과 필터 → train 정규화
+    VTaC WFDB 읽기 → [290,300)초 자르기 → 대역 통과 필터
+    → 정규화(ECG: train 평균·표준편차 고정값, PPG: 이 경보 안의 중앙값·MAD)
     → ReviewFusionCNN(seed 2027) → 고정 임계값 0.6511 → 입력 제외 비교·시간 구간 영향.
 
 포함 자료는 검증(val) 경보 0060de_0560 한 건과 가중치뿐이다. Test 파형은 없다.
@@ -41,13 +42,20 @@ RECORD, EVENT = "0060de", "0060de_0560"
 # validation_predictions_seed2027.csv (학습 실행 b0_20261117T095155Z_d87d216b)에 기록된 값
 EXPECTED = {"score": 0.8887340426445007, "gate": [0.5399610996246338, 0.23900340497493744, 0.22103549540042877],
             "state": "alarm_support", "official_label": 1}
-# README·발표 자료에 공개한 ECG II 제외 점수 (소수 넷째 자리)
-EXPECTED_WITHOUT_II = 0.5809
-TOLERANCE = 1e-5
+# 앱 1.3.0 브라우저 검증 내보내기(2026-11-23, 로컬 VT_ReviewDesk/v1.3.0/outputs/
+# browser_verification_20261123/export_0060de_0560.json)의 입력 조합 excluded=["II"] 점수.
+# README·발표 자료의 공개값 0.5809는 이 값의 4자리 표시다.
+EXPECTED_WITHOUT_II = 0.580937922000885
+TOLERANCE = 1e-5  # 모든 비교에 같은 절대오차만 적용 (상대오차 없음)
 
 
 def load_fixed_model(checkpoint=CHECKPOINT, binding_path=BINDING):
-    """앱 runtime과 같은 계약 검사: 해시·버전·구조가 하나라도 다르면 실행을 거부한다."""
+    """앱 runtime 계약 검사 중 가중치에 관한 부분을 그대로 적용한다.
+
+    검사: 가중치 SHA256, 내부 코드·구조·임계값 규칙 버전, 품질 제어·test 잠금, 구조 설정,
+    임계값·전처리 해시(model_binding.json 대조). 전체 앱이 추가로 하는 실행 폴더 manifest·
+    VTaC 전체 목록(경보 수 5,037건) 검사는 샘플 1건 데모에서는 하지 않는다.
+    """
     import torch
     binding = json.loads(Path(binding_path).read_text(encoding="utf-8"))
     digest = sha256_file(checkpoint)
@@ -124,13 +132,13 @@ def check(result):
     errors = []
     if abs(result["score"] - EXPECTED["score"]) > TOLERANCE:
         errors.append(f"전체 점수 {result['score']:.10f} != 기대 {EXPECTED['score']:.10f}")
-    if not np.allclose(result["gate"], EXPECTED["gate"], atol=TOLERANCE):
+    if not np.allclose(result["gate"], EXPECTED["gate"], rtol=0, atol=TOLERANCE):
         errors.append(f"게이트 가중치 {result['gate']} != 기대 {EXPECTED['gate']}")
     if result["state"] != EXPECTED["state"]:
         errors.append(f"판정 {result['state']} != 기대 {EXPECTED['state']}")
     without_ii = next(c for c in result["combinations"] if c["excluded"] == ["II"])
-    if round(without_ii["score"], 4) != EXPECTED_WITHOUT_II:
-        errors.append(f"ECG II 제외 점수 {without_ii['score']:.4f} != 공개값 {EXPECTED_WITHOUT_II}")
+    if abs(without_ii["score"] - EXPECTED_WITHOUT_II) > TOLERANCE:
+        errors.append(f"ECG II 제외 점수 {without_ii['score']:.10f} != 앱 검증 기록 {EXPECTED_WITHOUT_II:.10f}")
     return errors
 
 
@@ -155,7 +163,7 @@ def main(argv=None):
         print(f"\n시간 구간 영향 상위 3 (1초 창, 0.5초 간격, {result['perturbation_count']}회 대체):")
         for r in result["top_intervals"]:
             print(f"  {r['channel']:<6} {r['start_seconds']:+.1f}~{r['end_seconds']:+.1f}초  점수 변화 {r['delta_score']:+.4f}")
-        print("\n재현 검사:", "통과 (학습 당시 기록값과 일치)" if not errors else "실패")
+        print("\n재현 검사:", "통과 (학습·앱 검증 기록값과 절대오차 1e-5 이내)" if not errors else "실패")
         for e in errors:
             print("  -", e)
         print("\n※ 보정되지 않은 연구용 점수이며 진단이 아닙니다.")

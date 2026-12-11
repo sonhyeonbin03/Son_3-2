@@ -77,7 +77,7 @@ python demo/run_demo.py   # full score 0.8887 (VT alarm supported); without ECG 
 python -m pytest tests    # 35 automated checks
 ```
 
-The demo refuses to run if the weight or preprocessing hash differs from `model_binding.json`, and fails unless the score and gate weights match the values recorded at training time (within 1e-5). GitHub Actions runs both on Ubuntu and Windows for every commit. This reproduces one case's behaviour, not the reported performance.
+The demo refuses to run if the weight or preprocessing hash differs from `model_binding.json`, and fails unless the score and gate weights (training-time validation record) and the ECG-II-excluded score (app 1.3.0 verification export, 2026-11-23) match within an absolute tolerance of 1e-5. GitHub Actions runs both on Ubuntu and Windows for every commit. This reproduces one case's behaviour, not the reported performance.
 
 ## Verification
 
