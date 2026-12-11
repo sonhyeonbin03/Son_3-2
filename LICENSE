@@ -5,12 +5,14 @@ Copyright (c) 2026 손현빈 · 홍성우 · 조민수
 
 Scope
 -----
-This license applies to the documentation and figures on the `main` branch
-of this repository (README.md, README.en.md, docs/, assets/).
-Screenshots and figures that display VTaC 1.1 waveforms are adaptations of
-data licensed under CC BY-SA 4.0 and must be shared under the same license.
-Source code on other branches is NOT covered by this file; its license is
-decided separately.
+This license applies to the documentation and figures of this repository
+(README.md, README.en.md, CHANGELOG.md, docs/, assets/, demo/README.md) and to
+the model weights and data sample bundled for reproduction (demo/model/,
+demo/vtac_sample/).
+Screenshots, figures, weights and the sample are adaptations of or copies from
+VTaC 1.1, licensed under CC BY-SA 4.0, and must be shared under the same license.
+Source code is NOT covered by this file; it is released under the MIT License
+(see LICENSE-CODE).
 
 You are free to share and adapt this material for any purpose, provided that
 you give appropriate credit, indicate if changes were made, and distribute
