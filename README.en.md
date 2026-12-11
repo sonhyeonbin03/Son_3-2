@@ -98,7 +98,7 @@ Students: 손현빈 Son Hyeonbin ([@sonhyeonbin03](https://github.com/sonhyeonbi
 | Member | Code contribution | Design deliverables |
 |---|---|---|
 | 손현빈 | Fixed-B0 binding and final integration (#9, #11), public release (#16–#20) | Requirements analysis, detailed design, integration test report, completion report, topic proposal, logo selection |
-| 홍성우 | Entry point and run-mode separation (#8, #10) | Development plan, requirements review, high-level design, configuration management plan, source code document |
+| 홍성우 | Entry point and run-mode separation (#8, #10) | Development plan, requirements review, high-level design, configuration management plan, source code document, meeting minutes |
 | 조민수 | Baseline research code (#6), review-DB protection (#7) | Risk plan, quality plan, unit test plan and report, integration test plan |
 
 Commits by the `claude` account are documentation, CI and demo work written by an AI tool (Claude) at 손현빈's request.

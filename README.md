@@ -499,7 +499,7 @@ timeline
 </tr>
 <tr>
 <td valign="top"><b>담당 산출물</b>: 요구사항 분석서 · 상세 설계서 · 통합시험 결과서 · 개발 완료 보고서 · 주제 제안서 · 로고 선정서<br/><b>공개판</b>: README·docs·데모·CI·학습 코드 (<a href="https://github.com/sonhyeonbin03/Son_3-2/pull/16">#16</a>~<a href="https://github.com/sonhyeonbin03/Son_3-2/pull/20">#20</a>)</td>
-<td valign="top"><b>담당 산출물</b>: 개발 계획서 · 요구사항 심사서 · 기본 설계서 · 형상관리 계획서 · 소스코드 문서 관리서</td>
+<td valign="top"><b>담당 산출물</b>: 개발 계획서 · 요구사항 심사서 · 기본 설계서 · 형상관리 계획서 · 소스코드 문서 관리서 · 회의록 7건</td>
 <td valign="top"><b>담당 산출물</b>: 위험관리 계획서 · 품질관리 계획서 · 단위시험 계획서 · 단위시험 결과서 · 통합시험 계획서</td>
 </tr>
 </table>
