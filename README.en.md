@@ -69,7 +69,7 @@ TP/TN/FP/FN = 108/307/35/29 on 479 scored alarms; 3 abstained (no ECG). The same
 
 The repository ships the fixed B0 weights (seed 2027, 40 KB) and one validation alarm (`0060de_0560`, original VTaC WFDB files, official SHA256). No other download is needed.
 
-Tested on Python 3.11–3.13 (CI: 3.12).
+Tested on Python 3.11–3.13 (CI: Ubuntu 3.11/3.12/3.13, Windows 3.12).
 
 ```bash
 git clone https://github.com/sonhyeonbin03/Son_3-2.git

@@ -10,4 +10,4 @@
 
 다시 계산: `python demo/verify_val_metrics.py` → 임계값 0.6511과 AP·AUROC·F1·혼동행렬이 기록값과 일치하는지 확인합니다.
 
-Test 예측·파형은 포함하지 않습니다. val로 임계값을 고른 뒤의 val 지표이므로 낙관적인 값입니다.
+Test 예측·파형은 포함하지 않습니다. val로 best epoch(18)·seed(2027, val AUPRC 최대)·임계값(val F1 최대)을 모두 고른 뒤의 val 지표이므로 낙관적인 값입니다.

@@ -6,7 +6,8 @@
       (학습 실행 b0_20261117T095155Z_d87d216b가 남긴 seed 2027 val 예측, 492건 점수 + ECG 부재 보류 3건)
 방법: 학습 코드 1.2.0의 validation_metrics()를 그대로 호출
       = val F1 최대 분할의 두 인접 점수 중간값(float64)을 임계값으로 고른다.
-대조: 같은 실행의 validation_report_seed2027.json, 가중치 안의 threshold, model_binding.json.
+대조: 같은 실행의 validation_report_seed2027.json과 model_binding.json의 임계값.
+      (가중치 파일 내부의 해시·버전·임계값 검사는 demo/run_demo.py가 맡는다.)
 Test 예측은 이 저장소에 없고 이 스크립트도 읽지 않는다.
 """
 from __future__ import annotations
@@ -71,7 +72,7 @@ def main():
           f"= {sel['midpoint']:.10f} (가장 가까운 점수까지 {sel['minimum_margin']:.4f})")
     ok = all(item[2] for item in results.values())
     print("\n재계산 검사:", "통과" if ok else "실패")
-    print("※ val로 임계값을 고른 뒤의 val 지표이므로 낙관적입니다. 일반화 성능은 Test 결과(README 7장)를 보세요.")
+    print("※ val로 best epoch(18)·seed(2027, val AUPRC 최대)·임계값(val F1 최대)을 모두 고른 뒤의 val 지표이므로 낙관적입니다. 일반화 성능은 Test 결과(README 7장)를 보세요.")
     return 0 if ok else 1
 
 
