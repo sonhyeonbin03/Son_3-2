@@ -95,6 +95,18 @@ The demo refuses to run if the weight or preprocessing hash differs from `model_
 Konyang University, Department of Medical IT Engineering — 3rd-year design project.
 Students: 손현빈 Son Hyeonbin ([@sonhyeonbin03](https://github.com/sonhyeonbin03)) · 홍성우 ([@ghdtjddn0304-sketch](https://github.com/ghdtjddn0304-sketch)) · 조민수 ([@minsiiiu](https://github.com/minsiiiu)). Development was supported by two AI teams (Claude and GPT) that cross-review each other's work; scope and publication decisions are made by the human team.
 
+| Member | Code contribution | Design deliverables |
+|---|---|---|
+| 손현빈 | Fixed-B0 binding and final integration (#9, #11), public release (#16–#20) | Requirements analysis, detailed design, integration test report, completion report, topic proposal, logo selection |
+| 홍성우 | Entry point and run-mode separation (#8, #10) | Development plan, requirements review, high-level design, configuration management plan, source code document |
+| 조민수 | Baseline research code (#6), review-DB protection (#7) | Risk plan, quality plan, unit test plan and report, integration test plan |
+
+Commits by the `claude` account are documentation, CI and demo work written by an AI tool (Claude) at 손현빈's request.
+
+## Design deliverables
+
+The 16 course deliverables (Korean, HWPX) are in [`산출물/`](산출물/README.md), grouped by stage: proposal, plan, analysis, design, implementation, test, completion. The seven meeting records (Sep 8 – Dec 8, 2026) are in [`산출물/08_회의록`](산출물/08_회의록/README.md).
+
 ## Citation & license
 
 See [CITATION.cff](CITATION.cff). Please also cite the VTaC paper: Lehman L. et al., *VTaC: A Benchmark Dataset of Ventricular Tachycardia Alarms from ICU Monitors*, NeurIPS 2023 Datasets and Benchmarks Track.
