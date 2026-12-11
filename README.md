@@ -620,6 +620,7 @@ Son_3-2 (main)
 │       ├── app/         ← Streamlit 화면·검토 기록(SQLite)·저장 보호
 │       └── config/model_binding.json  ← 가중치·전처리 해시 고정
 ├── docs/                ← 주제별 상세 설명 12개
+├── 산출물/              ← 최종 산출 문서 16종(HWPX): 제안·계획·분석·설계·구현·시험·완료 + 회의록 폴더
 ├── assets/
 │   ├── banner.svg
 │   ├── diagrams/        ← 시스템·전처리·모델 구조, 학습 곡선, 입력 제외 사례
