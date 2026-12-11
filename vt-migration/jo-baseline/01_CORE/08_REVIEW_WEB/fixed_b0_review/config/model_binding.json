@@ -1,0 +1,20 @@
+{
+  "schema_version": 1,
+  "app_version": "1.3.0",
+  "model_run_dir": "코드/00_팀통합본/VT_경보검토보조/v1/1.2/1.2.0/outputs/b0_20261117T095155Z_d87d216b",
+  "run_id": "b0_20261117T095155Z_d87d216b",
+  "checkpoint_name": "b0_seed2027_best.pt",
+  "checkpoint_sha256": "8c02f2f2948a8494f3419d6a7ca5ee830aa5c3c5095d1e41215d627c9f96e6d3",
+  "manifest_sha256": "ed6d690f49e4f0d7b7e6bf3e47d127db179d5d6e2656e7c5832b173f7d3aa064",
+  "training_code_version": "1.2.0",
+  "architecture_version": "reviewfusion-cnn-v1",
+  "decision_rule_version": "val-f1-midpoint-v1",
+  "threshold_rule": "val_f1_max_ties_lowest_partition_midpoint_float64",
+  "threshold": 0.6511094570159912,
+  "preprocessing_hash": "fc91aa3ea00d74d21cf9c920d5fc3291ebeb5b5a849e0935fa0180210da40b6a",
+  "preprocessing_file_sha256": "0e599aa6d0419cfc6a30fc29ddd4cbf2beabd0b184bda06f71c3692ee9f8fb81",
+  "model_selection_policy": "fixed_explicit_reference; no latest-run fallback",
+  "weights_copied": false,
+  "training_authorized_in_this_release": false,
+  "created_utc": "2026-11-20T04:38:55.195633+00:00"
+}
