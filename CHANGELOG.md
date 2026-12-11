@@ -8,6 +8,7 @@
 - `demo/run_demo.py`: 포함된 고정 B0 가중치 + val 경보 `0060de_0560`으로 점수 0.8887·ECG II 제외 0.5809 재현 (전체 점수는 학습 val 기록, ECG II 제외는 2026-11-23 앱 검증 기록과 절대오차 1e-5 이내)
 - `tests/`: pytest 35개 (재현, 해시·버전·Test 잠금 계약, 마스크 불변성, 전처리, 시간 구간 영향, 검토 기록 DB)
 - GitHub Actions CI (Ubuntu·Windows, Python 3.12), `requirements.txt` 고정 버전
+- `LICENSE-CODE`: 소스 코드 MIT (저작권자 손현빈·홍성우·조민수). 문서·그림·가중치·val 샘플은 CC BY-SA 4.0 유지
 
 ## [저장소 문서] 2026-12-05
 ### 추가

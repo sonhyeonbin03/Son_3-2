@@ -93,4 +93,4 @@ Students: 손현빈 Son Hyeonbin ([@sonhyeonbin03](https://github.com/sonhyeonbi
 ## Citation & license
 
 See [CITATION.cff](CITATION.cff). Please also cite the VTaC paper: Lehman L. et al., *VTaC: A Benchmark Dataset of Ventricular Tachycardia Alarms from ICU Monitors*, NeurIPS 2023 Datasets and Benchmarks Track.
-Documentation and figures on `main` are released under [CC BY-SA 4.0](LICENSE).
+Source code (`vt-migration/`, `demo/run_demo.py`, `tests/`, `.github/`) is released under the [MIT License](LICENSE-CODE). Documentation and figures are released under [CC BY-SA 4.0](LICENSE). The bundled weights and validation sample in `demo/` are derived from VTaC 1.1 and remain under CC BY-SA 4.0.

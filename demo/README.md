@@ -48,6 +48,8 @@ python demo/run_demo.py --json   # 기계 판독용
 
 ## 출처와 라이선스
 
+- `run_demo.py` 코드는 [MIT](../LICENSE-CODE)입니다. 아래 가중치·파형은 MIT 대상이 아닙니다.
+
 - 파형: Lehman, E. et al. *VTaC: A Benchmark Dataset of Ventricular Tachycardia Alarms from ICU Monitors* (version 1.1). PhysioNet. https://doi.org/10.13026/jg2e-tf67 — [CC BY-SA 4.0](https://physionet.org/content/vtac/view-license/1.1/). 파일은 수정 없이 재배포하며, 메타데이터 CSV는 한 줄만 발췌했습니다.
 - 가중치: 위 데이터의 train 분할로 학습한 파생물이므로 같은 **CC BY-SA 4.0** 조건으로 배포합니다.
 - PhysioNet 표준 인용: Goldberger, A. et al. (2000). PhysioBank, PhysioToolkit, and PhysioNet. *Circulation* 101(23), e215–e220.

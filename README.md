@@ -20,7 +20,8 @@
 ![Repro](https://img.shields.io/badge/클론%20후%20재현-val%200.8887-2ea043?style=flat-square)
 ![Deploy](https://img.shields.io/badge/배포%20검사-65%20통과-2ea043?style=flat-square)
 ![Parity](https://img.shields.io/badge/val%20판정%20일치-495%2F495-2ea043?style=flat-square)
-![License](https://img.shields.io/badge/문서·그림-CC%20BY--SA%204.0-lightgrey?style=flat-square)
+![License](https://img.shields.io/badge/코드-MIT-blue?style=flat-square)
+![License](https://img.shields.io/badge/문서·그림·가중치-CC%20BY--SA%204.0-lightgrey?style=flat-square)
 
 [**왜 필요한가**](#1-왜-필요한가) · [**무엇이 다른가**](#2-무엇이-다른가) · [**기능**](#3-주요-기능) · [**결과**](#7-결과) · [**검증**](#8-검증과-재현성) · [**개발 이야기**](#9-개발-이야기) · [**팀**](#10-팀과-협업) · [**FAQ**](#11-faq와-용어)
 
@@ -594,7 +595,8 @@ Son_3-2 (main)
 ├── CHANGELOG.md         ← 버전별 변경 기록
 ├── CITATION.cff         ← 인용 정보 ("Cite this repository")
 ├── CONTRIBUTING.md      ← 기여·문서 수정 규칙
-├── LICENSE              ← 문서·그림 CC BY-SA 4.0
+├── LICENSE              ← 문서·그림·가중치·샘플 CC BY-SA 4.0
+├── LICENSE-CODE         ← 소스 코드 MIT
 ├── requirements.txt     ← 데모·검사용 고정 버전
 ├── demo/                ← 1분 재현: 고정 B0 가중치 + val 경보 1건 + run_demo.py
 ├── tests/               ← pytest 35개 (재현·계약·모델·전처리·설명·검토 기록)
@@ -662,7 +664,13 @@ Set-Location 'vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB'
 ```
 
 - **데이터**: VTaC 1.1 — https://physionet.org/content/vtac/1.1/ · DOI [10.13026/jg2e-tf67](https://doi.org/10.13026/jg2e-tf67) · [CC BY-SA 4.0](https://physionet.org/content/vtac/view-license/1.1/)
-- **라이선스**: 이 `main`의 문서·그림은 데이터 라이선스에 맞춰 [CC BY-SA 4.0](LICENSE)으로 공개합니다. `demo/`의 가중치·val 샘플은 VTaC 파생물로 같은 CC BY-SA 4.0 조건을 따릅니다. 코드의 라이선스는 별도로 정합니다.
+- **라이선스** (대상별로 다릅니다)
+
+  | 대상 | 라이선스 |
+  |---|---|
+  | 소스 코드 (`vt-migration/`, `demo/run_demo.py`, `tests/`, `.github/` 등) | [MIT](LICENSE-CODE) |
+  | 문서·그림 (`README*`, `docs/`, `assets/` 등) | [CC BY-SA 4.0](LICENSE) |
+  | 가중치·val 샘플 (`demo/model/`, `demo/vtac_sample/`) | CC BY-SA 4.0 (VTaC 1.1 파생물, [출처](demo/README.md#출처와-라이선스)) |
 - **그림·화면 출처와 표시 조건**: [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md)
 - **배경 근거**: Drew BJ et al., *PLoS One* 2014;9(10):e110274 · Clifford GD et al., PhysioNet/CinC Challenge 2015
 
