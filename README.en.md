@@ -105,7 +105,7 @@ Commits by the `claude` account are documentation, CI and demo work written by a
 
 ## Design deliverables
 
-The 16 course deliverables (Korean, HWPX) are in [`산출물/`](산출물/README.md), grouped by stage: proposal, plan, analysis, design, implementation, test, completion. Meeting minutes go in [`산출물/08_회의록`](산출물/08_회의록/README.md).
+The 16 course deliverables (Korean, HWPX) are in [`산출물/`](산출물/README.md), grouped by stage: proposal, plan, analysis, design, implementation, test, completion. The seven meeting records (Sep 8 – Dec 8, 2026) are in [`산출물/08_회의록`](산출물/08_회의록/README.md).
 
 ## Citation & license
 
