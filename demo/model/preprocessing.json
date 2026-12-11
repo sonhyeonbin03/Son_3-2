@@ -1,0 +1,47 @@
+{
+  "fs": 250,
+  "alarm_seconds": 300,
+  "window_seconds": 10,
+  "sample_bounds": [
+    72500,
+    75000
+  ],
+  "channels": [
+    "II",
+    "V",
+    "PLETH"
+  ],
+  "ecg_unit": "mV",
+  "ecg_band_hz": [
+    0.5,
+    40.0
+  ],
+  "ppg_band_hz": [
+    0.5,
+    8.0
+  ],
+  "filter_order": 4,
+  "max_nonfinite_fraction": 0.1,
+  "clip": 10.0,
+  "ppg_relative_floor": 0.0001,
+  "ecg_norm": {
+    "II": {
+      "mean": 0.00013867834606722378,
+      "std": 0.5585250642333922,
+      "fit_events": 3993,
+      "fit_split": "train"
+    },
+    "V": {
+      "mean": 0.0003864027870850083,
+      "std": 1.0575580310546342,
+      "fit_events": 3753,
+      "fit_split": "train"
+    }
+  },
+  "normalization_fit_split": "train",
+  "ecg_fallback": false,
+  "filtered_intermediate_dtype": "float32",
+  "quality_mode": "constant_control",
+  "quality_constant": 1.0,
+  "normalization_source": "current_run_train_only"
+}

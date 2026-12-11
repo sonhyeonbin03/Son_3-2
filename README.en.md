@@ -65,6 +65,20 @@ The model result is computed once for the whole 10-second input window and stays
 
 TP/TN/FP/FN = 108/307/35/29 on 479 scored alarms; 3 abstained (no ECG). The same test set was re-evaluated later during development, so it is no longer treated as an untouched final test.
 
+## Reproduce in one minute (clone only)
+
+The repository ships the fixed B0 weights (seed 2027, 40 KB) and one validation alarm (`0060de_0560`, original VTaC WFDB files, official SHA256). No other download is needed.
+
+```bash
+git clone https://github.com/sonhyeonbin03/Son_3-2.git && cd Son_3-2
+pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+python demo/run_demo.py   # full score 0.8887 (VT alarm supported); without ECG II 0.5809 (suspected false alarm)
+python -m pytest tests    # 35 automated checks
+```
+
+The demo refuses to run if the weight or preprocessing hash differs from `model_binding.json`, and fails unless the score and gate weights match the values recorded at training time (within 1e-5). GitHub Actions runs both on Ubuntu and Windows for every commit. This reproduces one case's behaviour, not the reported performance.
+
 ## Verification
 
 - 10,074 annotated waveform files checked by SHA256; zero record overlap between splits

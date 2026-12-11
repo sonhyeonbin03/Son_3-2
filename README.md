@@ -16,6 +16,8 @@
 ![Data](https://img.shields.io/badge/Data-VTaC%201.1-8250df?style=flat-square)
 
 ![Integrity](https://img.shields.io/badge/파형%20무결성-10%2C074%20파일%20SHA256-2ea043?style=flat-square)
+[![CI](https://github.com/sonhyeonbin03/Son_3-2/actions/workflows/ci.yml/badge.svg)](https://github.com/sonhyeonbin03/Son_3-2/actions/workflows/ci.yml)
+![Repro](https://img.shields.io/badge/클론%20후%20재현-val%200.8887-2ea043?style=flat-square)
 ![Deploy](https://img.shields.io/badge/배포%20검사-65%20통과-2ea043?style=flat-square)
 ![Parity](https://img.shields.io/badge/val%20판정%20일치-495%2F495-2ea043?style=flat-square)
 ![License](https://img.shields.io/badge/문서·그림-CC%20BY--SA%204.0-lightgrey?style=flat-square)
@@ -29,6 +31,31 @@
 </div>
 
 ---
+
+## ⚡ 1분 재현: 클론만으로 실제 모델 점수 확인
+
+원자료 전체나 별도 파일 없이, 이 저장소에 포함된 **고정 B0 가중치(seed 2027)** 와 **검증(val) 경보 `0060de_0560` 원본 1건**으로 앱 1.3.0과 같은 계산 경로를 다시 실행합니다.
+
+```bash
+git clone https://github.com/sonhyeonbin03/Son_3-2.git && cd Son_3-2
+pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+python demo/run_demo.py      # 약 5초, 아래 표 출력 + 재현 검사
+python -m pytest tests       # 자동 검사 35개
+```
+
+```text
+전체 입력 점수: 0.8887 → VT 경보 지지
+입력 조합                점수     판정
+  II+V+PLETH           0.8887  VT 경보 지지
+  V+PLETH              0.5809  오경보 의심      ← ECG II를 빼면 임계값 0.6511 아래로
+  ...
+재현 검사: 통과 (학습 당시 기록값과 일치)
+```
+
+- **무엇을 확인하나**: 가중치 SHA256·전처리 해시가 [`model_binding.json`](vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/config/model_binding.json)과 일치해야 실행되고, 점수·게이트 가중치가 2026-11-17 학습 실행의 val 기록값과 1e-5 안에서 같아야 통과합니다.
+- **자동 실행**: [GitHub Actions]({R}/actions/workflows/ci.yml)가 커밋마다 Ubuntu·Windows에서 pytest와 이 데모를 실행합니다.
+- **범위**: 사례 1건의 동작 재현이며 성능 재현이 아닙니다. Test 파형은 포함하지 않습니다. 자세히: [demo/README.md](demo/README.md)
 
 ## 0. 30초 요약
 
@@ -460,6 +487,16 @@ timeline
 </tr>
 </table>
 
+**main에 남은 코드 커밋** (병합 이력 그대로 보존, [기여자 그래프](https://github.com/sonhyeonbin03/Son_3-2/graphs/contributors)):
+
+| 팀원 | 대표 커밋 | 내용 |
+|---|---|---|
+| 손현빈 | [`f06f9d6`](https://github.com/sonhyeonbin03/Son_3-2/commit/f06f9d6) · [`90452f8`](https://github.com/sonhyeonbin03/Son_3-2/commit/90452f8) · [`042a63f`](https://github.com/sonhyeonbin03/Son_3-2/commit/042a63f) | 개발 검토 화면을 고정 B0에 연결, train/val 메타데이터 입력, 팀 B0 검토 흐름 완성 |
+| 홍성우 | [`49589ab`](https://github.com/sonhyeonbin03/Son_3-2/commit/49589ab) · [`df2192e`](https://github.com/sonhyeonbin03/Son_3-2/commit/df2192e) | ReviewDesk 진입점 도입, 기존·고정 B0 실행기 경로 분리 |
+| 조민수 | [`c9da910`](https://github.com/sonhyeonbin03/Son_3-2/commit/c9da910) · [`b1acecd`](https://github.com/sonhyeonbin03/Son_3-2/commit/b1acecd) · [`0c21837`](https://github.com/sonhyeonbin03/Son_3-2/commit/0c21837) · [`0aa6eee`](https://github.com/sonhyeonbin03/Son_3-2/commit/0aa6eee) · [`13177b2`](https://github.com/sonhyeonbin03/Son_3-2/commit/13177b2) | 검토 DB 소유권·입력 보호, 판단 선택 필수화, 기록 범위 고정, SQLite 사이드카 거부 |
+
+이 커밋들이 만든 동작(예: 판단 없이 '검토 완료' 저장 거부, DB 경로 보호)은 [`tests/`](tests/test_fixed_b0.py)에서 자동 검사합니다.
+
 같은 VTaC 데이터를 쓰지만 세 사람은 **서로 다른 연구 질문**을 다뤘고, 2026-11-24에 세 연구를 비교 분석했습니다. 서로 다른 모델·평가 단위라 하나의 순위로 줄 세우지 않습니다.
 
 **설계 산출물**: 소프트웨어 설계 과목 산출물 14종(개발 계획서 · 요구사항 분석·심사서 · 위험·품질·형상관리 계획서 · 기본·상세 설계서 · 소스코드 문서 관리서 · 단위·통합 시험 계획·결과서 · 개발 완료 보고서)을 하나의 통합본(VT-INT-001)으로 관리합니다.
@@ -525,7 +562,7 @@ Test를 보고 고치면 성능이 부풀려집니다. 현재 앱의 seed·epoch
 <details>
 <summary><b>Q. 코드만 받으면 바로 실행되나요?</b></summary>
 
-아니요. VTaC 1.1 원본(PhysioNet)과 승인된 고정 B0 모델 세트가 따로 필요합니다. 원본 파형과 가중치는 저장소에 올리지 않습니다. [12장](#12-저장소-안내와-실행)을 보세요.
+**모델 계산은 바로 재현됩니다.** 고정 B0 가중치와 val 경보 1건이 저장소에 있어 `python demo/run_demo.py`로 점수·입력 제외 비교·시간 구간 영향을 다시 계산합니다([1분 재현](#-1분-재현-클론만으로-실제-모델-점수-확인)). 검토 화면 전체(train·val 경보 목록 4,555건)를 쓰려면 VTaC 1.1 원본을 PhysioNet에서 받아야 합니다. [12장](#12-저장소-안내와-실행)을 보세요.
 
 </details>
 
@@ -547,7 +584,7 @@ Test를 보고 고치면 성능이 부풀려집니다. 현재 앱의 seed·epoch
 
 | 공간 | 내용 |
 |---|---|
-| [`main`](https://github.com/sonhyeonbin03/Son_3-2) | 이 소개 문서, `docs/` 상세 문서 12개, `assets/` 그림·화면 |
+| [`main`](https://github.com/sonhyeonbin03/Son_3-2) | 소개 문서·`docs/`·`assets/` + **앱 1.3.0 코드(`vt-migration/`)**, 재현 데모(`demo/`), 자동 검사(`tests/`, CI) |
 | [`코드-수정-공간`](https://github.com/sonhyeonbin03/Son_3-2/tree/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84) | 팀 통합 코드와 고정 B0 검토 화면 ([실행 안내](https://github.com/sonhyeonbin03/Son_3-2/blob/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84/vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB/fixed_b0_review/README.md)) |
 | [`reference/vt-reviewdesk-v1.3.0-20261124`](https://github.com/sonhyeonbin03/Son_3-2/blob/a4f94984b873e45885cf8b2753e96f275fd0e12d/VT_REVIEWDESK_README.md) | 2026-11-24 기준 1.3.0 소스 사본 (현재 로컬 배포물과 구분) |
 
@@ -558,21 +595,31 @@ Son_3-2 (main)
 ├── CITATION.cff         ← 인용 정보 ("Cite this repository")
 ├── CONTRIBUTING.md      ← 기여·문서 수정 규칙
 ├── LICENSE              ← 문서·그림 CC BY-SA 4.0
+├── requirements.txt     ← 데모·검사용 고정 버전
+├── demo/                ← 1분 재현: 고정 B0 가중치 + val 경보 1건 + run_demo.py
+├── tests/               ← pytest 35개 (재현·계약·모델·전처리·설명·검토 기록)
+├── vt-migration/jo-baseline/01_CORE/
+│   ├── 01_AUDIT ~ 07_FINAL_TEST/   ← 팀 기준 연구 코드 (감사·전처리·B0/B1/B2·최종 평가)
+│   └── 08_REVIEW_WEB/fixed_b0_review/
+│       ├── vt_review/   ← 모델(ReviewFusionCNN)·전처리·입력 제외·시간 구간 영향
+│       ├── app/         ← Streamlit 화면·검토 기록(SQLite)·저장 보호
+│       └── config/model_binding.json  ← 가중치·전처리 해시 고정
 ├── docs/                ← 주제별 상세 설명 12개
 ├── assets/
 │   ├── banner.svg
 │   ├── diagrams/        ← 시스템·전처리·모델 구조, 학습 곡선, 입력 제외 사례
 │   └── screenshots/     ← 검토 화면 3장, 파형 애니메이션
-└── .github/             ← 이슈·PR 템플릿
+└── .github/             ← CI(workflows/ci.yml)·이슈·PR 템플릿
 ```
 
-**실행하려면 세 가지가 따로 필요합니다.** 이 `main`만 받아서는 실행되지 않습니다.
+**실행 방법은 두 단계입니다.**
 
-| ① 코드 | ② 데이터 | ③ 고정 모델 세트 |
+| | 필요한 것 | 확인되는 것 |
 |---|---|---|
-| [`코드-수정-공간`](https://github.com/sonhyeonbin03/Son_3-2/tree/%EC%BD%94%EB%93%9C-%EC%88%98%EC%A0%95-%EA%B3%B5%EA%B0%84) 브랜치 | [VTaC 1.1](https://physionet.org/content/vtac/1.1/) 원본을 PhysioNet에서 직접 받기 | 승인된 B0 가중치·manifest·전처리 계약 (저장소에 없음, 해시가 `model_binding.json`과 일치해야 함) |
+| ① 1분 재현 (클론만) | 이 저장소 + `requirements.txt` | 고정 B0 점수·입력 조합·시간 구간 영향, 해시 계약, 35개 자동 검사 |
+| ② 검토 화면 전체 | + [VTaC 1.1](https://physionet.org/content/vtac/1.1/) 원본(PhysioNet), 가중치 실행 폴더(manifest 포함) | 경보 목록·재생·검토 기록 저장을 포함한 Streamlit 앱 1.3.0 |
 
-작업 브랜치의 실행기는 반드시 `-Mode FixedB0`로 엽니다 (인자 없는 기본 모드는 과거 화면).
+②의 실행기는 반드시 `-Mode FixedB0`로 엽니다 (인자 없는 기본 모드는 과거 화면).
 
 ```powershell
 Set-Location 'vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB'
@@ -615,7 +662,7 @@ Set-Location 'vt-migration/jo-baseline/01_CORE/08_REVIEW_WEB'
 ```
 
 - **데이터**: VTaC 1.1 — https://physionet.org/content/vtac/1.1/ · DOI [10.13026/jg2e-tf67](https://doi.org/10.13026/jg2e-tf67) · [CC BY-SA 4.0](https://physionet.org/content/vtac/view-license/1.1/)
-- **라이선스**: 이 `main`의 문서·그림은 데이터 라이선스에 맞춰 [CC BY-SA 4.0](LICENSE)으로 공개합니다. 코드 브랜치의 라이선스는 별도로 정합니다.
+- **라이선스**: 이 `main`의 문서·그림은 데이터 라이선스에 맞춰 [CC BY-SA 4.0](LICENSE)으로 공개합니다. `demo/`의 가중치·val 샘플은 VTaC 파생물로 같은 CC BY-SA 4.0 조건을 따릅니다. 코드의 라이선스는 별도로 정합니다.
 - **그림·화면 출처와 표시 조건**: [assets/ATTRIBUTION.md](assets/ATTRIBUTION.md)
 - **배경 근거**: Drew BJ et al., *PLoS One* 2014;9(10):e110274 · Clifford GD et al., PhysioNet/CinC Challenge 2015
 
