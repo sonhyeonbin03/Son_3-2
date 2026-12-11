@@ -44,7 +44,7 @@ def random_model():
 # ---------------------------------------------------------------- 재현
 
 def test_demo_reproduces_recorded_validation_score(demo_result):
-    assert abs(demo_result["score"] - run_demo.EXPECTED["score"]) < run_demo.TOLERANCE
+    assert abs(demo_result["score"] - run_demo.EXPECTED["score"]) <= run_demo.TOLERANCE
     assert run_demo.check(demo_result) == []
 
 
