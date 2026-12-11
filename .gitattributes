@@ -1,3 +1,4 @@
 *.dat binary
 *.pt binary
 *.hea text eol=lf
+*.hwpx binary
