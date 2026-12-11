@@ -39,3 +39,7 @@ jobs:
         env:
           PYTHONUTF8: "1"
         run: python demo/run_demo.py
+      - name: val 임계값·지표 재계산
+        env:
+          PYTHONUTF8: "1"
+        run: python demo/verify_val_metrics.py

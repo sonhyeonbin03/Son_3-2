@@ -345,3 +345,21 @@ def test_demo_screen_renders_and_reacts_to_input_exclusion():
     assert [m.value for m in app.metric] == ["0.8887", "0.8887"]
     app.checkbox(key="use_II").uncheck().run()
     assert not app.exception and app.metric[1].value == "0.5809"
+
+
+# ---------------------------------------------------------------- val 근거 재계산
+
+def test_val_predictions_reproduce_threshold_and_metrics():
+    import verify_val_metrics as vm
+    report, total, deferred = vm.recompute(vm.load_predictions())
+    recorded = json.loads((vm.RESULTS / "validation_report_seed2027.json").read_text(encoding="utf-8"))
+    binding = json.loads(vm.BINDING.read_text(encoding="utf-8"))
+    assert (total, deferred) == (495, 3)
+    assert all(ok for _, _, ok in vm.compare(report, recorded, binding).values())
+
+
+def test_val_csv_row_matches_demo_sample(demo_result):
+    import verify_val_metrics as vm
+    row = next(r for r in vm.load_predictions() if r["event"] == "0060de_0560")
+    assert float(row["score"]) == run_demo.EXPECTED["score"]
+    assert abs(float(row["score"]) - demo_result["score"]) <= run_demo.TOLERANCE

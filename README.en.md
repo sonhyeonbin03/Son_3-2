@@ -78,7 +78,8 @@ pip install torch==2.10.0 --index-url https://download.pytorch.org/whl/cpu
 pip install -r requirements.txt
 python demo/run_demo.py   # full score 0.8887 (VT alarm supported); without ECG II 0.5809 (suspected false alarm)
 streamlit run demo/app_demo.py   # simplified review screen on the same sample
-python -m pytest tests    # 39 automated checks
+python demo/verify_val_metrics.py   # recompute threshold 0.6511, val AP/AUROC from 495 val predictions
+python -m pytest tests    # 41 automated checks
 ```
 
 The demo refuses to run if the weight or preprocessing hash differs from `model_binding.json`, and fails unless the score and gate weights (training-time validation record) and the ECG-II-excluded score (app 1.3.0 verification export, 2026-11-23) match within an absolute tolerance of 1e-5. GitHub Actions runs both on Ubuntu and Windows for every commit. This reproduces one case's behaviour, not the reported performance.
